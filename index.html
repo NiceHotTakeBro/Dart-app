@@ -492,7 +492,7 @@ nav{display:none!important}
 <nav><button id="n5">Start</button><button id="n0" class="on">Wochenplan</button><button id="n1">Training</button><button id="n2">Verlauf</button><button id="n4">Turnier</button><button id="n3" hidden>Einrichtung</button></nav>
 <div id="gmh"></div><main id="m"></main>
 <section id="cam" hidden style="padding:0 10px 24px;max-width:1100px;margin:auto">
-<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung · Kameras <span class="mu" style="font-weight:400">· Version 93</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg">Starte die Kamera mit leerer Scheibe. Danach einfach werfen – die App erkennt jeden Pfeil von selbst.</div></div>
+<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung · Kameras <span class="mu" style="font-weight:400">· Version 95</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg">Starte die Kamera mit leerer Scheibe. Danach einfach werfen – die App erkennt jeden Pfeil von selbst.</div></div>
 <div class="card"><div style="position:relative;line-height:0;overflow:hidden;border-radius:8px"><video id="cv" playsinline muted autoplay style="width:100%;border-radius:8px;background:#000"></video><canvas id="ov" style="position:absolute;left:0;top:0;width:100%;height:100%"></canvas><div id="cst2" style="position:absolute;left:8px;top:8px;z-index:3;background:#000b;color:#fff;padding:6px 10px;border-radius:8px;font:700 14px/1.2 Arial">● Kamera aus</div><div id="cfl" style="position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:4;background:#1a7f4b;color:#fff;padding:10px 16px;border-radius:10px;font:700 17px/1.3 Arial;text-align:center;display:none;box-shadow:0 2px 12px #0006"></div><div style="position:absolute;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;z-index:3"><button id="zm" style="min-width:48px;opacity:.9">−</button><b id="zl" title="Antippen: Auto-Zoom an/aus" style="color:#fff;background:#0009;padding:4px 8px;border-radius:8px;line-height:1.2;cursor:pointer">1.0×</b><button id="zp" style="min-width:48px;opacity:.9">+</button></div></div></div>
 <div class="row" style="margin-bottom:10px"><button id="c9" class="pri" style="flex:1;min-height:56px">Standbild speichern (Foto zum Hochladen im Chat)</button></div>
 <div class="row"><button id="c1" class="pri">Kamera starten</button><button id="c8">Scheibe automatisch suchen</button><button id="c2">Scheibe markieren</button><button id="c3">Referenz neu setzen (Scheibe leer)</button><button id="c4">Jetzt prüfen</button><button id="c7">Aufnahme ins Training übernehmen</button><button id="c11">Kamera wechseln</button></div>
@@ -2011,7 +2011,7 @@ function softImg(im,MK){// gleichmäßig leicht weichzeichnen (Binomialfilter 1-
  return{...im,data:oc}}
 // Pfeilmodell (aus den eigenen Pfeilen gemessen): Neigung nach oben th, zur Seite ph, Länge Spitze bis Flight-Ende L, sichtbare Spitze pt (mm)
 let DMOD={th:.24,ph:-.16,L:127,pt:26};
-let FW={eQ:1,wPull:20000,rp:1,lageP:1,lageMax:3000,one:1,mNow:0,ck:1,sync:0,ldI:250,fcD:150,ldM:60,invRe:2500,invRN:3,dupInv:1,remTip:1,goneF:.25,fcStay:1,stayF:.3,remChk:0,inv:1,invT:1500,invN:6,invPx:12,invCol:10,invMin:0,bkup:1,mDef:1,fcAny:1,mBand:1,mbW0:5,mbW1:.16,mbL:1.3,noRecal:1,recalT:120000,sameKeep:1,samePx:3,qpF:.15,qpMax:25,absQ:1,absN:40,absT:20000,calm:350,dupT:3000,dupMM:4,gh:0,act:1,actT:40,fcB:14,emaQ:1,sm:1500,ccCalm:800,mm:1,mmR:2,fc:1,fcN:1,qp:1,qpN:2,hp:1,hpT:8000,mAll:1,multi:1,autoMiss:1,cdM:2,cd2:0,pullE:1,pullN:300,pullK:2,pullA:5,qpTip:1,remKeep:1,remNear:30,ghf:1,ghfD:3,ghfT:4000,ghfL:12000,ab:0,ldIB:250,abT:60000,tm:1,pt:1.5,bar:1,fl:.5,bt:1,be:.6,pk:2,st:9,sp:14,sl:12,spt:8,mq:.5,e0a:1.5,e0b:5,e1:25,ntop:5,cs:[5,6,2],FIT:1,lim:[30,45,95,165,40],oe:0,lt:0,vis:1,vt0:25,vt1:12,vk:4,vw:6,vf:.6,REG:1,rR:10,rS:3,rStep:24,rTex:6,rOut:.3,regMin:.12,LK:1,mix:1,mixLat:4,mixOcc:12,tr2:1,trRes:5,occT:1,hidX:0,hidXmax:.15,occMax:.5,trGB:40,trGP:.3,bridge:0,arc:1,arcR:4,arcL:60,bic:1,quick:1,latc:1,shortModel:1,noShaft:0,frag:1,occV:0,unsure:.8,occVmin:3,occVlat:.08,hid:1,hidK:0,hidM:0,hidW:3,hidE:.08,hidEnd:.2,fragMin:15,fragR:.5,shortMin:.008,qT:60,qMin:3,pfIdle:300,pfDart:1100,brMax:25,brRun:3,lkG:25,lkS:40,lkSmin:8,lkIt:8};
+let FW={eQ:1,wPull:20000,rp:1,lageP:1,lageMax:3000,one:1,mNow:0,ck:1,sync:0,ldI:250,fcD:150,ldM:60,invRe:2500,invRN:3,dupInv:1,remTip:1,goneF:.25,fcStay:1,stayF:.3,remChk:0,inv:1,invT:1500,invN:6,invPx:12,invCol:10,invMin:0,bkup:1,mDef:1,fcAny:1,mBand:1,mbW0:5,mbW1:.16,mbL:1.3,noRecal:1,recalT:120000,sameKeep:1,samePx:3,qpF:.15,qpMax:25,absQ:1,absN:40,absT:20000,calm:350,dupT:3000,dupMM:4,gh:0,act:1,actT:40,fcB:14,emaQ:1,sm:1500,ccCalm:800,mm:1,mmR:2,fc:1,fcN:1,qp:1,qpN:2,hp:1,hpT:8000,mAll:1,multi:1,autoMiss:1,warm:1,axr:1,axS:.45,axW:.05,axG:4,axWF:1.8,tpad:.2,cdM:2,cd2:0,pullE:1,pullN:300,pullK:2,pullA:5,qpTip:1,remKeep:1,remNear:30,ghf:1,ghfD:3,ghfT:4000,ghfL:12000,ab:0,ldIB:250,abT:60000,tm:1,pt:1.5,bar:1,fl:.5,bt:1,be:.6,pk:2,st:9,sp:14,sl:12,spt:8,mq:.5,e0a:1.5,e0b:5,e1:25,ntop:5,cs:[5,6,2],FIT:1,lim:[30,45,95,165,40],oe:0,lt:0,vis:1,vt0:25,vt1:12,vk:4,vw:6,vf:.6,REG:1,rR:10,rS:3,rStep:24,rTex:6,rOut:.3,regMin:.12,LK:1,mix:1,mixLat:4,mixOcc:12,tr2:1,trRes:5,occT:1,hidX:0,hidXmax:.15,occMax:.5,trGB:40,trGP:.3,bridge:0,arc:1,arcR:4,arcL:60,bic:1,quick:1,latc:1,shortModel:1,noShaft:0,frag:1,occV:0,unsure:.8,occVmin:3,occVlat:.08,hid:1,hidK:0,hidM:0,hidW:3,hidE:.08,hidEnd:.2,fragMin:15,fragR:.5,shortMin:.008,qT:60,qMin:3,pfIdle:300,pfDart:1100,brMax:25,brRun:3,lkG:25,lkS:40,lkSmin:8,lkIt:8};
 function camModel(Hp,W,Hh,z){const K=CK&&CK.W==W?CK:{fl:.8*W*z,px:W/2,py:Hh/2},fl=K.fl,cx=K.px,cy=K.py,col=k=>[(Hp[k]-cx*Hp[6+k])/fl,(Hp[3+k]-cy*Hp[6+k])/fl,Hp[6+k]];
  const m1=col(0),m2=col(1),m3=col(2),nn=v=>Math.hypot(v[0],v[1],v[2]);let l=2/(nn(m1)+nn(m2));if(m3[2]*l<0)l=-l;
  const r1=m1.map(v=>v*l),r2=m2.map(v=>v*l),t=m3.map(v=>v*l);let r3=[r1[1]*r2[2]-r1[2]*r2[1],r1[2]*r2[0]-r1[0]*r2[2],r1[0]*r2[1]-r1[1]*r2[0]];const n3=nn(r3);r3=r3.map(v=>v/n3);
@@ -2026,18 +2026,31 @@ function dAx(th,ph){const ct=Math.cos(th);return[Math.sin(ph)*ct,-Math.sin(th),M
 // eine fehlende Spitze auf freier Scheibe und Änderungen hinter der Spitze kosten Punkte.
 // ===== v47: Bewertung eines Pfeilmodells (vorher die innere Funktion ev von fitDart): gleiche Rechnung, aber als eigene Funktion mit einzelnen Zahlen
 // statt Zwischenlisten; cam(), dAx() und die Bildwert-Abfrage Fv sind ausgeschrieben. Q = feste Werte der Kamera und des Modells (siehe fitDart).
+// v94: Versätze quer zum Pfeil für den Barrel-Teil (je Bewertung einmal gerechnet)
+const FBX=new Float64Array(256),FBY=new Float64Array(256);
 function fdEv(Q,F,O,P0,P1,th,ph,L,pt,ss){const W=Q[0]|0,Hh=Q[1]|0,fl=Q[2],cx=Q[3],cy=Q[4],r10=Q[5],r11=Q[6],r12=Q[7],r20=Q[8],r21=Q[9],r22=Q[10],r30=Q[11],r31=Q[12],r32=Q[13],t0=Q[14],t1=Q[15],t2=Q[16],sg=Q[17],hb=Q[18]|0,so=Q[19]|0,Fbt=Q[20],Fpt=Q[21],Fmq=Q[22],Fbar=Q[23],Ffl=Q[24],Fbe=Q[25];
   const ct=Math.cos(th),ax0=Math.sin(ph)*ct,ax1=-Math.sin(th),ax2=Math.cos(ph)*ct;
   const z0=0*sg,A0=P0*r10+P1*r20+z0*r30+t0,A1=P0*r11+P1*r21+z0*r31+t1,A2=P0*r12+P1*r22+z0*r32+t2,bx=P0+ax0,by=P1+ax1,bz=ax2*sg,d0=bx*r10+by*r20+bz*r30+t0-A0,d1=bx*r11+by*r21+bz*r31+t1-A1,d2=bx*r12+by*r22+bz*r32+t2-A2;
   const qa0=A0/A2,qa1=A1/A2,qb0=(A0+L*d0)/(A2+L*d2),qb1=(A1+L*d1)/(A2+L*d2);let nx=-(qb1-qa1),ny=qb0-qa0;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
-  let sc=0,X=0,Y=0;const S1=Math.round(L+14);for(let s=-14;s<=S1;s+=ss){const Z=A2+s*d2,u=fl*(A0+s*d0)/Z+cx,v=fl*(A1+s*d1)/Z+cy;
-   if(s<-2)sc-=Fbt*Math.max(((X=Math.round(u))>=0&&(Y=Math.round(v))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx))>=0&&(Y=Math.round(v+ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx))>=0&&(Y=Math.round(v-ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0));else if(s<0){}
+  let sc=0,X=0,Y=0;const S1=Math.round(L+14),RG=hb+so+2,uM=W-RG-1,vM=Hh-RG-1,XS=nx*so,YS=ny*so,XS1=nx*(so+1),YS1=ny*(so+1),XO=nx*(hb+so),YO=ny*(hb+so),h2=2*hb;for(let w=-hb;w<=hb;w++){FBX[w+hb]=nx*w;FBY[w+hb]=ny*w}for(let s=-14;s<=S1;s+=ss){const Z=A2+s*d2,u=fl*(A0+s*d0)/Z+cx,v=fl*(A1+s*d1)/Z+cy;
+   // v94: liegt der Punkt weit genug innen, sind alle Abfragen (höchstens hb+so+1 Pixel daneben) sicher im Bild -> ohne Randprüfung, sonst wie bisher
+   if(u>=RG&&v>=RG&&u<uM&&v<vM){if(s<-2)sc-=Fbt*Math.max(F[Math.round(v)*W+Math.round(u)],F[Math.round(v+ny)*W+Math.round(u+nx)],F[Math.round(v-ny)*W+Math.round(u-nx)]);else if(s<0){}
+   else if(s<=pt-4){const c=Math.max(F[Math.round(v)*W+Math.round(u)],F[Math.round(v+ny)*W+Math.round(u+nx)],F[Math.round(v-ny)*W+Math.round(u-nx)]),sd=Math.max(F[Math.round(v+YS)*W+Math.round(u+XS)],F[Math.round(v-YS)*W+Math.round(u-XS)],F[Math.round(v+YS1)*W+Math.round(u+XS1)],F[Math.round(v-YS1)*W+Math.round(u-XS1)]),e=Math.max(0,c-sd);sc+=Fpt*e;
+    if(Fmq&&e<.5){const i=Math.round(v)*W+Math.round(u);if(!O||!O(i))sc-=Fmq*(.5-e)*2}}
+   else if(s<=pt+3){}
+   else if(s<=L-40){let m=0;for(let k=0;k<=h2;k++)m+=F[Math.round(v+FBY[k])*W+Math.round(u+FBX[k])];m/=2*hb+1;const o=hb+so,sd=Math.max(F[Math.round(v+YO)*W+Math.round(u+XO)],F[Math.round(v-YO)*W+Math.round(u-XO)]);sc+=Fbar*Math.max(0,m-sd)}
+   else if(s<=L)sc+=Ffl*Math.max(F[Math.round(v)*W+Math.round(u)],F[Math.round(v+ny)*W+Math.round(u+nx)],F[Math.round(v-ny)*W+Math.round(u-nx)]);else if(s>L+3)sc-=Fbe*Math.max(F[Math.round(v)*W+Math.round(u)],F[Math.round(v+ny)*W+Math.round(u+nx)],F[Math.round(v-ny)*W+Math.round(u-nx)])}
+   else{if(s<-2)sc-=Fbt*Math.max(((X=Math.round(u))>=0&&(Y=Math.round(v))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx))>=0&&(Y=Math.round(v+ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx))>=0&&(Y=Math.round(v-ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0));else if(s<0){}
    else if(s<=pt-4){const c=Math.max(((X=Math.round(u))>=0&&(Y=Math.round(v))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx))>=0&&(Y=Math.round(v+ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx))>=0&&(Y=Math.round(v-ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0)),sd=Math.max(((X=Math.round(u+nx*so))>=0&&(Y=Math.round(v+ny*so))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx*so))>=0&&(Y=Math.round(v-ny*so))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx*(so+1)))>=0&&(Y=Math.round(v+ny*(so+1)))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx*(so+1)))>=0&&(Y=Math.round(v-ny*(so+1)))>=0&&X<W&&Y<Hh?F[Y*W+X]:0)),e=Math.max(0,c-sd);sc+=Fpt*e;
     if(Fmq&&e<.5){X=Math.round(u);Y=Math.round(v);const i=X>=0&&Y>=0&&X<W&&Y<Hh?Y*W+X:-1;if(!O||i<0||!O(i))sc-=Fmq*(.5-e)*2}}
    else if(s<=pt+3){}
    else if(s<=L-40){let m=0;for(let w=-hb;w<=hb;w++)m+=((X=Math.round(u+nx*w))>=0&&(Y=Math.round(v+ny*w))>=0&&X<W&&Y<Hh?F[Y*W+X]:0);m/=2*hb+1;const o=hb+so,sd=Math.max(((X=Math.round(u+nx*o))>=0&&(Y=Math.round(v+ny*o))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx*o))>=0&&(Y=Math.round(v-ny*o))>=0&&X<W&&Y<Hh?F[Y*W+X]:0));sc+=Fbar*Math.max(0,m-sd)}
-   else if(s<=L)sc+=Ffl*Math.max(((X=Math.round(u))>=0&&(Y=Math.round(v))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx))>=0&&(Y=Math.round(v+ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx))>=0&&(Y=Math.round(v-ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0));else if(s>L+3)sc-=Fbe*Math.max(((X=Math.round(u))>=0&&(Y=Math.round(v))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx))>=0&&(Y=Math.round(v+ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx))>=0&&(Y=Math.round(v-ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0))}
+   else if(s<=L)sc+=Ffl*Math.max(((X=Math.round(u))>=0&&(Y=Math.round(v))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx))>=0&&(Y=Math.round(v+ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx))>=0&&(Y=Math.round(v-ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0));else if(s>L+3)sc-=Fbe*Math.max(((X=Math.round(u))>=0&&(Y=Math.round(v))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u+nx))>=0&&(Y=Math.round(v+ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0),((X=Math.round(u-nx))>=0&&(Y=Math.round(v-ny))>=0&&X<W&&Y<Hh?F[Y*W+X]:0))}}
   const a=(th-Q[26])/Q[30],b=(ph-Q[27])/Q[31],cL=(L-Q[28])/Q[32],cp=(pt-Q[29])/Q[33];return sc*ss-Q[34]*(a*a+b*b+cL*cL+cp*cp)}
+// v94: Streuwert über die Bits der 7 Zahlen eines Modells (x+0 macht -0 zu 0: -0 und 0 gelten wie beim alten Text-Schlüssel als gleich)
+const FDH=new Float64Array(1),FDHU=new Uint32Array(FDH.buffer);
+function fdHash(a,b,c,d,e,g,s){let h=0x811c9dc5|0;FDH[0]=a+0;h=Math.imul(h^FDHU[0],0x9E3779B1)^FDHU[1];FDH[0]=b+0;h=Math.imul(h^FDHU[0],0x85EBCA77)^FDHU[1];FDH[0]=c+0;h=Math.imul(h^FDHU[0],0xC2B2AE3D)^FDHU[1];
+ FDH[0]=d+0;h=Math.imul(h^FDHU[0],0x27D4EB2F)^FDHU[1];FDH[0]=e+0;h=Math.imul(h^FDHU[0],0x165667B1)^FDHU[1];FDH[0]=g+0;h=Math.imul(h^FDHU[0],0x9E3779B1)^FDHU[1];FDH[0]=s+0;h=Math.imul(h^FDHU[0],0x85EBCA77)^FDHU[1];return h|0}
 function fitDart(F,O,W,Hh,CM,anchors,fixTip,DSv){
  const{cam,fl,cx,cy}=CM,th0=DMOD.th,ph0=DMOD.ph,L0=DMOD.L,pt0=DMOD.pt,dg=Math.PI/180;let nev=0;
  const a0=anchors[0].p,B0=CM.back(a0[0],a0[1],0),q1=CM.pr(B0[0]+10,B0[1],0),pxmm=Math.hypot(q1[0]-a0[0],q1[1]-a0[1])/10,hb=Math.max(1,Math.round(3*pxmm)),so=Math.max(3,Math.round(5.5*pxmm));
@@ -2045,7 +2058,7 @@ function fitDart(F,O,W,Hh,CM,anchors,fixTip,DSv){
  // v47: die Bewertung steht als eigene Funktion fdEv vor fitDart; hier nur die festen Werte dafür
  const EQ=Float64Array.of(W,Hh,fl,cx,cy,CM.r1[0],CM.r1[1],CM.r1[2],CM.r2[0],CM.r2[1],CM.r2[2],CM.r3[0],CM.r3[1],CM.r3[2],CM.t[0],CM.t[1],CM.t[2],CM.s,hb,so,FW.bt,FW.pt,FW.mq,FW.bar,FW.fl,FW.be,th0,ph0,L0,pt0,FW.st*dg,FW.sp*dg,FW.sl,FW.spt,FW.pk);
  // dieselbe Lage wird beim Verfeinern öfter gefragt (etwa jede zehnte Bewertung): Ergebnis merken
- const EM=new Map(),ev=(h,ss)=>{nev++;ss=ss||1;const k=h.P[0]+","+h.P[1]+","+h.th+","+h.ph+","+h.L+","+h.pt+","+ss;let v=EM.get(k);if(v===undefined){v=fdEv(EQ,F,O,h.P[0],h.P[1],h.th,h.ph,h.L,h.pt,ss);EM.set(k,v)}return v};
+ const EK=[],EV=[],EH=new Map(),ev=(h,ss)=>{nev++;ss=ss||1;const a=h.P[0],b=h.P[1],c=h.th,d=h.ph,e=h.L,g=h.pt,hk=fdHash(a,b,c,d,e,g,ss),Lh=EH.get(hk);if(Lh)for(let n=0;n<Lh.length;n++){const K=EK[Lh[n]];if(K[0]===a&&K[1]===b&&K[2]===c&&K[3]===d&&K[4]===e&&K[5]===g&&K[6]===ss)return EV[Lh[n]]}const v=fdEv(EQ,F,O,a,b,c,d,e,g,ss),j=EK.length;EK.push([a,b,c,d,e,g,ss]);EV.push(v);if(Lh)Lh.push(j);else EH.set(hk,[j]);return v};
  const mk=(P,th,ph,L,pt)=>{const h={P,th,ph,L,pt};h.sc=Math.abs(th-th0)>FW.lim[0]*dg||Math.abs(ph-ph0)>FW.lim[1]*dg||L<FW.lim[2]||L>FW.lim[3]||pt>FW.lim[4]?-1e9:ev(h);return h};// unmögliche Lagen gar nicht erst zulassen
  let H=[];for(let dt=-15;dt<=15;dt+=FW.cs[0])for(let dp=-24;dp<=24;dp+=FW.cs[1]){const th=th0+dt*dg,ph=ph0+dp*dg,ax=dAx(th,ph);
   for(const an of anchors)for(const sa of an.s){const B=CM.back(an.p[0],an.p[1],sa*ax[2]),h={P:[B[0]-sa*ax[0],B[1]-sa*ax[1]],th,ph,L:L0,pt:pt0};h.sc=ev(h,FW.cs[2]);H.push(h)}}
@@ -2123,8 +2136,16 @@ function warpAff(im,a,MK){// Referenz mit der geschätzten Abbildung nachführen
  WARPC.push({s,W,inB,a:a.slice(),o});if(WARPC.length>2)WARPC.shift();
  return{...im,data:o}}
 // Verfeinerung nach Lucas-Kanade: direkt über alle Kantenpunkte der Scheibe, robust gegen den neuen Pfeil
-function refineLK(f,ref,MK,a0){const W=f.width,H=f.height,A=lumSoft(f),B=lumSoft(ref),inB=MK.inB,GX=new Float32Array(W*H),GY=new Float32Array(W*H);
- for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const p=j*W+i;GX[p]=(B[p+1]-B[p-1])/2;GY[p]=(B[p+W]-B[p-W])/2}
+// v94: Ableitungen des Referenzbilds merken (die Referenz bleibt über viele Prüfungen gleich)
+let LKGC=[],WRMD=null;
+function lkGrad(B,W,H){for(let k=0;k<LKGC.length;k++){const c=LKGC[k];if(c.B===B&&c.W==W&&c.H==H)return c}
+ const GX=new Float32Array(W*H),GY=new Float32Array(W*H);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const p=j*W+i;GX[p]=(B[p+1]-B[p-1])/2;GY[p]=(B[p+W]-B[p-W])/2}
+ const c={B,W,H,GX,GY};LKGC.push(c);if(LKGC.length>2)LKGC.shift();return c}
+// v94: neue Referenz -> ihre Vorarbeit (Helligkeit, Ableitungen, Weichzeichnen) im Leerlauf rechnen; die Prüfung beim nächsten Pfeil holt
+// sie aus der Ablage. Dieselben Funktionen mit denselben Bildern – nur früher gerechnet.
+function camWarm(){try{if(!RC()||!ref||!ref.data||!MASK||PDART||MST!="ok"||ref.data===WRMD)return;const W=ref.width,H=ref.height;if(MASK.inB.length!=W*H)return;
+ WRMD=ref.data;lkGrad(lumSoft(ref),W,H);if(SOFT)softImg(ref,MASK)}catch(e){}}
+function refineLK(f,ref,MK,a0){const W=f.width,H=f.height,A=lumSoft(f),B=lumSoft(ref),inB=MK.inB,LG=lkGrad(B,W,H),GX=LG.GX,GY=LG.GY;
  // v47: Punktliste als feste Felder, je Punkt keine Zwischenlisten (Rechenausdrücke unverändert)
  const mx=((H-8)>>1)*((W-8)>>1)+W+H,SP=new Int32Array(mx),SI=new Int32Array(mx),SJ=new Int32Array(mx);let nS=0;
  for(let j=4;j<H-4;j+=2)for(let i=4;i<W-4;i+=2){const p=j*W+i;if(!inB[p])continue;const gx=(A[p+1]-A[p-1])/2,gy=(A[p+W]-A[p-W])/2;if(gx*gx+gy*gy>FW.lkG){SP[nS]=p;SI[nS]=i;SJ[nS]=j;nS++}}
@@ -2194,9 +2215,37 @@ function fdDiff(a,b,D,hist,inB,AT,W,Hh,RR,BS,gw,gh,GA,GC){const RT=GC.RT,RB=GC.R
    for(let dy=-RR;dy<=RR&&best>=1;dy++){let q=(p+dy*W-RR)*4;for(let dx=-RR;dx<=RR;dx++,q+=4){const b0=b[q],b1=b[q+1],b2=b[q+2];let pr=g0*b0;pr=pr>255?255:pr;let v=b0>=245?(pr>x0?pr-x0:0):Math.abs(x0-pr);
      pr=g1*b1;pr=pr>255?255:pr;v+=b1>=245?(pr>x1?pr-x1:0):Math.abs(x1-pr);pr=g2*b2;pr=pr>255?255:pr;v+=b2>=245?(pr>x2?pr-x2:0):Math.abs(x2-pr);if(v<best){best=v;if(v<1)break}}}
    const d=Math.min(799,best|0);D[p]=d;hist[d]+=on?1:16}}}
+// v95: Pfeilachse an der Spitze genau messen. Querschnitte quer zur Spur vom Spitzenpunkt bis FW.axS·Rpx den Schaft hinauf (±FW.axW·Rpx,
+// halbe Pixel), Änderung = Bild gegen ausgerichtete Referenz. Je Querschnitt der Pfeil-Lauf um die Mitte und seine beiden Kanten am
+// Halbwert der jeweiligen Seite -> Mitte = Mitte der Kanten (unabhängig davon, wie stark sich der Pfeil links/rechts vom Hintergrund abhebt;
+// der Masse-Schwerpunkt wurde zur kontrastreicheren Seite gezogen – Simulation schlechter). Breite Zeilen (Flight, verschmolzene Flecken,
+// > FW.axWF·Median) fallen weg; robuste Gerade durch die Mitten (jede Zeile gleich). Die Spitze rückt quer auf die Gerade (höchstens
+// FW.axG px), die Richtung (daraus die Blicklinie auf der Scheibe) kommt aus der Geraden statt aus der groben Spur (1,5°-Schritte).
+// Bank 2 (echte Pi-Bilder): Abweichung einer Kamera vom Schnittpunkt der beiden anderen Median 0,95 -> 0,51 mm; Simulation (Wahrheit):
+// Querfehler je Kamera Median 0,83 -> 0,66 mm (Satz S) bzw. 1,24 -> 0,95 mm (Bull).
+function refineAxis(F,Rf,tip,u0,Rpx){const W=F.width,H=F.height,A=F.data,B=Rf.data;if(!A||!B||B.length!=A.length||!(Rpx>0))return null;
+ const n=[-u0[1],u0[0]],S2=Math.round(FW.axS*Rpx),S1=Math.round(.03*Rpx),WM=Math.max(4,Math.round(FW.axW*Rpx)),ST=.5,NW=Math.round(2*WM/ST)+1,rows=[],edge=[];
+ const df=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);if(xi<0||yi<0||xi>=W-1||yi>=H-1)return-1;const fx=x-xi,fy=y-yi,w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy,p=(yi*W+xi)*4,q=p+W*4;
+  let s=0;for(let c=0;c<3;c++){const a=A[p+c]*w00+A[p+4+c]*w10+A[q+c]*w01+A[q+4+c]*w11,b=B[p+c]*w00+B[p+4+c]*w10+B[q+c]*w01+B[q+4+c]*w11;s+=a>b?a-b:b-a}return s};
+ for(let s=-S1;s<=S2;s++){let ok=true;const r=new Float32Array(NW);for(let j=0;j<NW;j++){const w=-WM+j*ST,v=df(tip[0]-u0[0]*s+n[0]*w,tip[1]-u0[1]*s+n[1]*w);if(v<0){ok=false;break}r[j]=v}
+  if(ok){rows.push([s,r]);edge.push(r[0],r[1],r[NW-1],r[NW-2])}}
+ if(rows.length<8)return null;edge.sort((x,y)=>x-y);const thr=Math.max(30,edge[edge.length>>1]*2+15),C=[],c0=(NW-1)/2;
+ for(const[s,r]of rows){// Lauf um die Mitte: stärkster Wert in ±WM/2, nach außen solange über thr/2 (Lücke ≤ 2 Abtastungen)
+  let jm=-1,vm=0;for(let j=Math.round(c0-NW/4);j<=Math.round(c0+NW/4);j++)if(r[j]>vm){vm=r[j];jm=j}if(vm<thr)continue;
+  let a=jm,gap=0;for(let j=jm-1;j>=0;j--){if(r[j]>thr*.5){a=j;gap=0}else if(++gap>2)break}let b=jm;gap=0;for(let j=jm+1;j<NW;j++){if(r[j]>thr*.5){b=j;gap=0}else if(++gap>2)break}
+  if(a<=0||b>=NW-1)continue;const mid=(a+b)>>1;let pl=0,pr=0;for(let j=a;j<=mid;j++)pl=Math.max(pl,r[j]);for(let j=mid;j<=b;j++)pr=Math.max(pr,r[j]);
+  const hl=pl*.5,hr=pr*.5;let L=null,R=null;for(let j=a;j>=1;j--){if(r[j-1]<hl&&r[j]>=hl){L=j-1+(hl-r[j-1])/(r[j]-r[j-1]||1);break}}if(L==null){for(let j=a;j<=mid;j++)if(r[j]>=hl){L=j>0?j-1+(hl-r[j-1])/(r[j]-r[j-1]||1):j;break}}
+  for(let j=b;j<NW-1;j++){if(r[j+1]<hr&&r[j]>=hr){R=j+(r[j]-hr)/(r[j]-r[j+1]||1);break}}if(R==null){for(let j=b;j>=mid;j--)if(r[j]>=hr){R=j<NW-1?j+(r[j]-hr)/(r[j]-r[j+1]||1):j;break}}
+  if(L==null||R==null||R<=L)continue;C.push([s,-WM+(L+R)/2*ST,(R-L)*ST])}
+ if(C.length<8)return null;const wd=C.map(c=>c[2]).sort((x,y)=>x-y),wmed=wd[wd.length>>1],P=C.filter(c=>c[2]<=wmed*FW.axWF&&c[2]>=.8);
+ if(P.length<8)return null;let ca=0,cb=0;const wt=P.map(()=>1);
+ for(let it=0;it<4;it++){let S0=0,Sx=0,Sxx=0,Sy=0,Sxy=0;for(let i=0;i<P.length;i++){const p=P[i],w=wt[i];S0+=w;Sx+=w*p[0];Sxx+=w*p[0]*p[0];Sy+=w*p[1];Sxy+=w*p[0]*p[1]}
+  const det=S0*Sxx-Sx*Sx;if(!(Math.abs(det)>1e-9))return null;cb=(S0*Sxy-Sx*Sy)/det;ca=(Sy-cb*Sx)/S0;for(let i=0;i<P.length;i++){const r=Math.abs(P[i][1]-(ca+cb*P[i][0]));wt[i]=r<1?1:1/r}}
+ if(!(Math.abs(ca)<=FW.axG&&Math.abs(cb)<=.25))return null;let u=[u0[0]-cb*n[0],u0[1]-cb*n[1]];const un=Math.hypot(u[0],u[1]);u=[u[0]/un,u[1]/un];
+ const m=FW.axM||0;return{tip:m==1?tip.slice():[tip[0]+n[0]*ca,tip[1]+n[1]*ca],u:m==2?u0.slice():u,ca,cb,n:P.length}}
 function findDart(f,ref,toBoard,Hp,MK,strict,emp){const zt0=performance.now();FDT="";CK=camK(f);MK=MK||boardMask(f.width,f.height,toBoard);LASTQ=false;if(FW.quick&&ref.width==f.width&&ref.height==f.height&&quickCount(f,ref,MK)<FW.qMin){LASTQ=true;LREG=null;return{err:"Kein Pfeil erkannt.",nC:0,noise:[],quiet:true,why:"ruhig"}}let RG=null;LREG=null;if(FW.REG){RG=register(f,ref,MK);LREG=RG;if(RG.ok&&FW.LK){const a2=refineLK(f,ref,MK,RG.a);if(a2){RG.a=a2;let md=0;for(const[x,y]of[[0,0],[f.width,0],[0,f.height],[f.width,f.height]])md=Math.max(md,Math.hypot(a2[0]+a2[1]*x+a2[2]*y,a2[3]+a2[4]*x+a2[5]*y));RG.maxd=md;RG.lk=1}}if(RG.ok){if(RG.maxd>FW.regMin){ref=warpAff(ref,RG.a,MK);if(emp&&emp.width==f.width&&emp.height==f.height)emp=warpAff(emp,RG.a,MK)}LSH=[RG.a[0],RG.a[3]]}}if(!RG||!RG.ok){const sh=alignShift(f,ref,MK);LSH=sh;if(sh[0]||sh[1])ref=shiftImg(ref,sh[0],sh[1])}
  const zt1=performance.now();const fO=f,rO=ref,aO=f.data,bO=ref.data;if(SOFT){MK=MK||boardMask(f.width,f.height,toBoard);f=softImg(f,MK);ref=softImg(ref,MK)}const RR=strict?2:1,MINC=strict?40:15;const W=f.width,Hh=f.height,a=f.data,b=ref.data,N=W*Hh,sa=[0,0,0],sb=[0,0,0];MK=MK||boardMask(W,Hh,toBoard);const inB=MK.inB,nB=MK.n;
- for(const p of MK.sub){const k=p*4;for(let c=0;c<3;c++){sa[c]+=a[k+c];sb[c]+=b[k+c]}}
+ {let s0=0,s1=0,s2=0,u0=0,u1=0,u2=0;const SB=MK.sub;for(let n=0;n<SB.length;n++){const k=SB[n]*4;s0+=a[k];s1+=a[k+1];s2+=a[k+2];u0+=b[k];u1+=b[k+1];u2+=b[k+2]}sa[0]+=s0;sa[1]+=s1;sa[2]+=s2;sb[0]+=u0;sb[1]+=u1;sb[2]+=u2}
  if(nB<500)return{err:"Die Scheibe ist nicht im Bild."};
  const g=sa.map((v,c)=>Math.max(.5,Math.min(2,(v+1)/(sb[c]+1)))),D=new Uint16Array(N),hist=new Uint32Array(800);
  // örtliche Helligkeitsanpassung in Kacheln: Licht darf sich ungleichmäßig ändern, ein Pfeil verfälscht den Mittelwert einer Kachel nicht
@@ -2217,7 +2266,7 @@ function findDart(f,ref,toBoard,Hp,MK,strict,emp){const zt0=performance.now();FD
  if(SOFT){let ac2=0;for(let v=0;v<800;v++){ac2+=hs[v];if(ac2>=nB/2){medS=v;break}}}else medS=med;
  const zt2=performance.now();const T=Math.max(45,med*4+20),M=new Uint8Array(N),Lr=p=>{const k=p*4;return b[k]+b[k+1]+b[k+2]};let nC=0;
  // an schon vorhandenen Kanten (Schrift, Drähte, Ringe) muss die Änderung deutlich größer sein
- for(let p=W;p<N-W;p++)if(inB[p]&&D[p]>T&&D[p]>T+KE*(Math.abs(Lr(p+1)-Lr(p-1))+Math.abs(Lr(p+W)-Lr(p-W)))){M[p]=1;nC++}
+ for(let p=W;p<N-W;p++)if(inB[p]&&D[p]>T){const k1=(p+1)*4,k0=(p-1)*4,k2=(p+W)*4,k3=(p-W)*4;if(D[p]>T+KE*(Math.abs((b[k1]+b[k1+1]+b[k1+2])-(b[k0]+b[k0+1]+b[k0+2]))+Math.abs((b[k2]+b[k2+1]+b[k2+2])-(b[k3]+b[k3+1]+b[k3+2])))){M[p]=1;nC++}}
  if(nC>nB*.2)return{err:"Zu viel hat sich verändert (Licht, Bewegung oder Hand im Bild). Bitte Referenz neu setzen.",nC};
  // Flecken suchen (Lücken bis 2 Pixel werden überbrückt)
  const lab=new Int32Array(N).fill(-1),comps=[];
@@ -2268,7 +2317,7 @@ function findDart(f,ref,toBoard,Hp,MK,strict,emp){const zt0=performance.now();FD
  const zt3=performance.now();if(FW.FIT){const e0=medS*FW.e0a+FW.e0b,EF=new Float32Array(N),gw2=Math.ceil(W/24),gh2=Math.ceil(Hh/24),LT=new Float32Array(gw2*gh2);
   // örtliches Grundrauschen (Schrift, Kanten, Zittern): dort muss eine Änderung größer sein, um als Pfeil zu zählen
   if(FW.lt){const tv=[];for(let by=0;by<gh2;by++)for(let bx=0;bx<gw2;bx++){tv.length=0;for(let j=by*24;j<Math.min(Hh,by*24+24);j+=2)for(let i=bx*24;i<Math.min(W,bx*24+24);i+=2){const p=j*W+i;if(inB[p]&&DS[p]<T)tv.push(DS[p])}
-   if(tv.length>=20){tv.sort((x,y)=>x-y);LT[by*gw2+bx]=FW.lt*tv[Math.floor(tv.length*.9)]}}}for(let p=0;p<N;p++)if(inB[p]){const v=(DS[p]-Math.max(e0,LT[((p/W|0)/24|0)*gw2+((p%W)/24|0)])-(FW.oe&&p>W&&p<N-W?FW.oe*Math.min(grd(bO,p),grd(aO,p)):0))/FW.e1;EF[p]=v<0?0:v>1?1:v}
+   if(tv.length>=20){tv.sort((x,y)=>x-y);LT[by*gw2+bx]=FW.lt*tv[Math.floor(tv.length*.9)]}}}for(let j=0,p=0;j<Hh;j++){const lr=((j/24)|0)*gw2;for(let i=0;i<W;i++,p++)if(inB[p]){const v=(DS[p]-Math.max(e0,LT[lr+((i/24)|0)])-(FW.oe&&p>W&&p<N-W?FW.oe*Math.min(grd(bO,p),grd(aO,p)):0))/FW.e1;EF[p]=v<0?0:v>1?1:v}}
   // wo stecken schon Pfeile? (Referenz gegen leere Scheibe) – dort darf die Spitze verdeckt sein
   let lo=null,lv=1e9;for(const p of P){const v=p[0]*d[0]+p[1]*d[1];if(v<lv){lv=v;lo=p}}
   const sr=(a,b,st)=>{const r=[];for(let s=a;s<=b;s+=st)r.push(s);return r};
@@ -2290,6 +2339,8 @@ function findDart(f,ref,toBoard,Hp,MK,strict,emp){const zt0=performance.now();FD
   const n=P.length;let A2=0,B2=0,E2=0;for(const p of P){const x=p[0]-mx,y=p[1]-my;A2+=x*x;B2+=x*y;E2+=y*y}A2/=n;B2/=n;E2/=n;const de=Math.sqrt(Math.max(0,(A2-E2)**2/4+B2*B2)),minor=Math.sqrt(Math.max(1e-6,(A2+E2)/2-de)),major=Math.sqrt((A2+E2)/2+de),elong=major/minor,ext=tip[0]*u[0]+tip[1]*u[1]-fu;
   const dct=Math.hypot(tip[0]-mx,tip[1]-my),weak=FT&&FT.mix&&FT.mix.use!='spur';if(FW.hid&&DVEC.length&&((TR.end<FW.hidEnd*Rpx||(FW.hidK&&dct<FW.hidK*major))&&minor>FW.hidW*W/640&&ext<FW.hidE*Rpx||(FW.hidM&&weak))){const m=[0,0];for(const v of DVEC){m[0]+=v[0];m[1]+=v[1]}tip=[fp[0]+m[0]/DVEC.length*W/DVEC[0][2],fp[1]+m[1]/DVEC.length*W/DVEC[0][2]];hidden=1}
   if(!hidden)vec=[tip[0]-fp[0],tip[1]-fp[1],W]}
+ // v95: Achse an der Spitze genau (refineAxis); die Spur behält ihre übrigen Werte
+ if(FW.axr&&!hidden){let q=null;try{q=refineAxis(fO,rO,tip,TR.u,Rpx)}catch(e){q=null}if(q){tip=q.tip;TR=Object.assign({},TR,{u:q.u,ax:[q.ca,q.cb,q.n]});if(vec&&farEnd)vec=[tip[0]-farEnd[0],tip[1]-farEnd[1],W]}}
  return{tip,hidden,vec,farEnd,fit:FT,comp:C,noise:comps.slice(1).flat(),nC,T,med,how,el,d,second,grown,ext,trace:TR,shaft,Rpx,cover,lineLen,dLen}}
 
 function autoCal(){let f=frame();if(!f)return false;const tr=g=>{if(RINGON()){const r=ringFit(g);return r&&r.s>=RGMIN?r.q:null}return autoFit(g,false)||autoFit(g,true)};let q=tr(f);
@@ -2305,7 +2356,7 @@ function autoTry(n){setTimeout(()=>{if(!cv.srcObject)return;const fc=()=>"Farbpu
 $("#c8").onclick=()=>{cm("Ich suche die Scheibe …");autoTry(0)};
 $("#c9").onclick=()=>{try{snap()}catch(e){cm("Standbild konnte nicht gespeichert werden: "+(e&&e.message||e))}};
 function snap(){if(!cv.videoWidth)return cm("Kein Kamerabild.");const vw=cv.videoWidth,vh=cv.videoHeight,k=Math.min(1,1600/vw),w=Math.round(vw*k),h=Math.round(vh*k),pn=ref?3:2,
- lines=["Version 93 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
+ lines=["Version 95 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
  const pt=h>w,P=[0,1,2].map(i=>pt?[i*w,0]:[0,i*h]),cw=Math.max(pt?w*pn:w,960),ih=pt?h:h*pn;
  const c=document.createElement("canvas");c.width=cw;let g=c.getContext("2d");g.font="16px Arial";const wl=[];lines.forEach(l=>{let cur="";const mw=t=>{try{const m=g.measureText(t);return m&&m.width>=0?m.width:t.length*8}catch(e){return t.length*8}};l.split(" ").forEach(p=>{const t=cur?cur+" "+p:p;if(cur&&mw(t)>cw-16){wl.push(cur.replace(/ \|$/,""));cur="   "+(p=="|"?"":p)}else cur=t});wl.push(cur)});
  c.height=ih+30+wl.length*24;g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
@@ -2992,7 +3043,7 @@ function keepScan(){const W=DUO.kw;if(!W||!W.length)return;const now=Date.now();
 function tdSave(){clearTimeout(DUO.tdT);const T=DUO.td;DUO.td=null;if(!T)return;let nb=0;
  // Kameras, die nicht geantwortet haben (z. B. Pi abgestürzt): aus der laufenden Sicherung auf dem Tablet
  for(const id in (DUO.cbk||{}))if(!T.cams[id]){const b=DUO.cbk[id];if(!b.log.length&&!b.rec.length)continue;nb++;T.cams[id]={id,log:b.log.slice(),rec:b.rec.slice(),zahl:b.z,aw:800,w:1280,h:720,st:"Sicherung",cal:b.rec.length?b.rec[b.rec.length-1].cal:null,turn:[],backup:1}}for(const id in T.cams){const L=DUO.keep&&DUO.keep[id];if(L&&L.length)T.cams[id].keep=L.slice()}const k=Object.keys(T.cams).length;if(!k){cm("Keine Testdaten angekommen. Sind die Kameras verbunden?");return}
- try{const o={app:"dart-testdaten",v:93,at:new Date().toISOString(),log:LOG.slice(-2500),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),cams:T.cams},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
+ try{const o={app:"dart-testdaten",v:95,at:new Date().toISOString(),log:LOG.slice(-2500),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),cams:T.cams},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
   a.href=URL.createObjectURL(bl);a.download="dart-testdaten-"+[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,"0")).join("")+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   cm("Testdaten von "+k+" Kamera"+(k==1?"":"s")+" gespeichert, mit "+PFL.length+" Pfeilen der Sitzung (davon "+PFL.filter(t=>t.man).length+" von Hand korrigiert)"+(nb?" ("+nb+" davon aus der Sicherung auf dem Tablet, weil die Kamera nicht geantwortet hat)":"")+" (Ordner „Downloads“). Die Datei kannst du im Chat hochladen.")}catch(e){cm("Testdaten konnten nicht gespeichert werden: "+(e&&e.message||e))}}
 function duoImgClick(e){const el=e.target&&e.target.closest?e.target.closest("img[data-src]"):null;if(!el)return;const r=el.getBoundingClientRect(),id=el.dataset.src,s=DUO.src[id];
@@ -3258,11 +3309,13 @@ function loop(){const t0=performance.now();try{tick()}catch(e){}const dt=perform
  if(MST=="ok"&&ref&&dt>5&&ADAPT<3){PERF.push(dt/(LASTQ?FW.pfIdle:FW.pfDart));if(PERF.length>=4){const av=PERF.reduce((a,b)=>a+b,0)/PERF.length;PERF=[];let n=AW;
   if(av>1)n=AW>800?800:640;else if(av<.3&&AW<960&&cv.videoWidth>=1600)n=960;
   if(n!=AW){AW=n;ADAPT++;BASE=null;PREV=null;MASK=null}else ADAPT=3}}
- MON=setTimeout(loop,loopDelay(dt))}
+ MON=setTimeout(loop,loopDelay(dt));if(FW.warm)camWarm()}
 function syncSlot(){const P=FW.ldI,t=Date.now(),r=P-(t%P);return r<120?r+P:r}
 // v88: Vergleich A/B – B schaut im Leerlauf öfter ins Bild (FW.ldIB statt FW.ldI); alle FW.abT ms wird umgeschaltet
 function abB(){try{return !!(FW.ab&&Math.floor(Date.now()/FW.abT)%2)}catch(e){return false}}
-function loopDelay(dt){return RC()?(FW.fc&&PDART&&PDART.F?FW.fcD:QPC?150:FW.ldM&&Date.now()-STILL<FW.calm+FW.ldM?FW.ldM:FW.sync?syncSlot():Math.max(120,(abB()?FW.ldIB:FW.ldI)-dt)):Math.max(250,700-dt)}
+// v95: Takt wie bisher halten. Die Prüfung ist seit v94 ~18 % schneller; schneller prüfen hieße, das Bestätigungsbild früher zu nehmen
+// – in der Simulation kosteten das zitternde Pfeile ~3 %. Darum wird so gewartet, als hätte die Prüfung (1+FW.tpad)-mal so lange gedauert.
+function loopDelay(dt){const dv=FW.tpad?dt*(1+FW.tpad):dt,ex=dv-dt;return RC()?(FW.fc&&PDART&&PDART.F?FW.fcD+ex:QPC?150+ex:FW.ldM&&Date.now()-STILL<FW.calm+FW.ldM?FW.ldM+ex:FW.sync?syncSlot():Math.max(120,(abB()?FW.ldIB:FW.ldI)-dv)+ex):Math.max(250,700-dv)+ex}
 function startMon(){if(!MON)loop()}
 function setZ(z,quiet){if(!quiet)AZ=false;setView(z,ZC,quiet)}
 $("#zm").onclick=()=>setZ(Z-.25);$("#zp").onclick=()=>setZ(Z+.25);$("#zl").onclick=()=>{AZ=!AZ;if(AZ){if(!autoZoom())setView(Z,ZC,true);cm("Auto-Zoom an: Der Ausschnitt folgt der Scheibe.")}else{setView(Z,ZC,true);cm("Auto-Zoom aus. Mit − und + selbst zoomen.")}};$("#c11").onclick=switchCam;
