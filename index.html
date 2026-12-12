@@ -487,12 +487,83 @@ nav{display:none!important}
 .acxb{background:#2a2d36;color:#f3f3f3;border-radius:18px;padding:22px 26px;max-width:440px;width:calc(100% - 32px)}.acxb h3{margin:0 0 8px}
 .acxr{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}.acxr button{min-height:50px;padding:0 22px;font-size:18px;border-radius:12px}
 .trst.trst3{grid-template-columns:repeat(3,1fr)!important}.trst.trst4{grid-template-columns:repeat(4,1fr)!important}
+/* v99: Design „Turnier-Grün“ (Lukas 12.12. 23:48, Entwurf C) – nur auf dem Spiel-/Trainingsbildschirm (body.skc, gesetzt in render()).
+   Tiefes Grün/Schwarz, Gold als Akzent, Pfeile als durchgehende Leiste mit großen Werten, Ring-Farbe unten (rot Triple, grün Doppel). */
+body.skc{--skc:#e9c25a;--skt:#ff6a5c;--skd:#4fe08f;--skl:#23412f;--cf:"Roboto Condensed","sans-serif-condensed","Arial Narrow",system-ui,sans-serif;background:#07100b;color:#e8f1ea}
+body.skc #pf,body.skc nav{background:#07100b}
+body.skc nav button{color:#b9c9bd}
+body.skc .tr .gtl{color:#b9c9bd}body.skc .tr .gtl b{color:#fff}
+body.skc .tr .gmb,body.skc .tr .trcb{background:#10211a;border:1px solid #1f3b2c;color:#e8f1ea}
+body.skc .tr .trc{background:#0c1912;color:#b9c9bd;border:1px solid #1d3527}
+body.skc .vl .vcard{background:#0b1710;color:#e8f1ea;border:1px solid #1a3324}
+body.skc .vl .vcard.trb{background:radial-gradient(circle at 50% 45%,#143021 0%,#08130d 72%)}
+body.skc .tr .trinfo{background:linear-gradient(180deg,#0f2017,#0a150f);border:1px solid #1f3b2c;border-radius:20px}
+body.skc .tr .trinfo .k{color:var(--skc);letter-spacing:.16em;font-size:14px}
+body.skc .trinfo.ov .ovh{opacity:.45;letter-spacing:.16em;font-size:11px}
+body.skc .ovd{gap:0;border:1px solid var(--skl);border-radius:16px;overflow:hidden;padding:0;margin-top:8px;background:#08120c}
+body.skc .ovs{border-radius:0;min-height:120px;padding:12px 6px 16px;background:transparent;border-right:1px solid var(--skl);justify-content:center}
+body.skc .ovd>.ovs:last-child{border-right:0}
+body.skc .ovs small{font-size:11px;letter-spacing:.18em;opacity:.55}
+body.skc .ovs .ovi{margin:10px 0 6px}
+body.skc .ovs:not(.on) b.e{display:none}
+body.skc .ovs:not(.on) .ovi{opacity:.6}
+body.skc .ovs.on{background:linear-gradient(180deg,#16301f,#0e2016)}
+body.skc .ovs.on .ovi{display:none}
+body.skc .ovs b{font-family:var(--cf);font-size:58px;font-weight:700;line-height:1.02;letter-spacing:.01em;font-variant-numeric:tabular-nums;margin-top:6px}
+body.skc .ovs b.dn{font-size:32px;line-height:1.7}
+body.skc .ovs span{font-size:13px;opacity:.6}
+body.skc .ovs::after,body.skc .tr .trboxes>div::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:transparent}
+body.skc .ovs.on[data-r=T]::after,body.skc .tr .trboxes>.on[data-r=T]::after{background:var(--skt)}
+body.skc .ovs.on[data-r=D]::after,body.skc .tr .trboxes>.on[data-r=D]::after{background:var(--skd)}
+body.skc .ovs.on[data-r=S]::after,body.skc .tr .trboxes>.on[data-r=S]::after{background:#5f7a68}
+body.skc .ovs.on[data-r=B]::after,body.skc .tr .trboxes>.on[data-r=B]::after{background:linear-gradient(90deg,var(--skd) 0 50%,var(--skt) 50%)}
+body.skc .ovs.on[data-r="0"] b,body.skc .tr .trboxes>.on[data-r="0"] b{color:#6f8a77}
+body.skc .ovs.nw,body.skc .tr .trboxes .nw{animation:skcnw 1.8s ease-out}
+@keyframes skcnw{0%{box-shadow:inset 0 0 0 3px #e9c25a,inset 0 0 44px rgba(233,194,90,.55)}100%{box-shadow:inset 0 0 0 0 rgba(233,194,90,0)}}
+body.skc .ovs.chk,body.skc .tr .trboxes .on.chk{background:linear-gradient(180deg,#4a3510,#2c200a);box-shadow:inset 0 0 0 2px #e0a020}
+body.skc .ovs .chkq{top:8px;right:8px;width:22px;height:22px;font:800 14px/22px system-ui,sans-serif}
+body.skc .ovs.fx,body.skc .tr .trboxes .fx{box-shadow:inset 0 0 0 3px var(--skc);outline:0}
+body.skc .ovs.sum{background:var(--skc);color:#10170f}
+body.skc .ovs.sum b{color:#10170f}
+body.skc .ovd.old .ovs.on{opacity:.55}
+body.skc .ovrow{margin-top:18px}
+body.skc .ovz{border:0;background:var(--skc);color:#10170f;border-radius:18px;font-family:var(--cf);font-weight:700}
+body.skc .ovz .awr i{opacity:.5}
+body.skc .ovl,body.skc .ovq small{letter-spacing:.18em;opacity:.5;font-size:12px}
+body.skc .ovq b{color:var(--skc);font-family:var(--cf);font-weight:700}
+body.skc .tr .trsub{opacity:.72;font-size:17px}
+body.skc .tr .trbar{height:6px;background:#16291e}
+body.skc .tr .trbar i{background:var(--skc)}
+body.skc .trhint{color:#7f9686}
+body.skc .tr .trst{background:#0b1710;color:#e8f1ea;border:1px solid #1d3527}
+body.skc .tr .trst small{opacity:.5;letter-spacing:.14em;font-size:11px}
+body.skc .tr .trst b{font-family:var(--cf);font-weight:700}
+body.skc .tr .trbtn button{background:#10211a;border:1px solid #1f3b2c;letter-spacing:.08em;color:#e8f1ea}
+body.skc .tr .trbtn #undo,body.skc .mt .trbtn #mundo,body.skc .trbtn #fxadd{background:#173022}
+body.skc .mt .trbtn .mgo,body.skc .mt .trbtn .wpgo2{background:var(--skc);color:#10170f;border:0}
+body.skc .mt .mpc{background:#0b1710;color:#e8f1ea;border:2px solid #16291e}
+body.skc .mt .mpc.act{background:linear-gradient(90deg,#122a1c,#0b1810);border:2px solid var(--skc);box-shadow:none}
+body.skc .mt .mpr{font-family:var(--cf);font-weight:700}
+body.skc .gm .mps b{color:var(--skc)}
+body.skc .tr .trboxes{gap:0;border:1px solid var(--skl);border-radius:16px;overflow:hidden}
+body.skc .tr .trboxes>div{background:transparent;border-radius:0;border-right:1px solid var(--skl)}
+body.skc .tr .trboxes>div:last-child{border-right:0}
+body.skc .tr .trboxes .on{background:linear-gradient(180deg,#16301f,#0e2016);color:#e8f1ea}
+body.skc .tr .trboxes b{font-family:var(--cf)}
+body.skc .tr .trboxes .sum{background:var(--skc);color:#10170f}
+body.skc .trinfo.atc .atcd{border-bottom:1px solid var(--skl)}
+/* Karten, die die Hell/Dunkel-Farben nutzen (Cricket-Tabelle, Kästchen-Karte, Spiele), werden über die Variablen dunkelgrün */
+body.skc .vl.tr{--lc:#0d1b13;--lt:#e8f1ea;--dk:#10211a;--dk2:#173022}
+body.skc .tr .trvis,body.skc .crt{background:#0d1b13;color:#e8f1ea;border:1px solid #1d3527}
+body.skc .tr .trfin,body.skc .tr button.trfin{color:#9fb3a5;border-color:#2a4636}
+body.skc .crn.sc{background:var(--skc);color:#10170f}
+@media (max-width:560px){body.skc .ovs b{font-size:38px}body.skc .ovs b.dn{font-size:22px}body.skc .ovs{min-height:100px}body.skc .ovz{font-size:52px}body.skc .ovz.m{font-size:40px}body.skc .ovz.s{font-size:30px}}
 </style></head><body>
 <div id="pf" class="row" style="padding:10px 10px 0;justify-content:flex-start"></div>
 <nav><button id="n5">Start</button><button id="n0" class="on">Wochenplan</button><button id="n1">Training</button><button id="n2">Verlauf</button><button id="n4">Turnier</button><button id="n3" hidden>Einrichtung</button></nav>
 <div id="gmh"></div><main id="m"></main>
 <section id="cam" hidden style="padding:0 10px 24px;max-width:1100px;margin:auto">
-<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung · Kameras <span class="mu" style="font-weight:400">· Version 98</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg">Starte die Kamera mit leerer Scheibe. Danach einfach werfen – die App erkennt jeden Pfeil von selbst.</div></div>
+<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung · Kameras <span class="mu" style="font-weight:400">· Version 99</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg">Starte die Kamera mit leerer Scheibe. Danach einfach werfen – die App erkennt jeden Pfeil von selbst.</div></div>
 <div class="card"><div style="position:relative;line-height:0;overflow:hidden;border-radius:8px"><video id="cv" playsinline muted autoplay style="width:100%;border-radius:8px;background:#000"></video><canvas id="ov" style="position:absolute;left:0;top:0;width:100%;height:100%"></canvas><div id="cst2" style="position:absolute;left:8px;top:8px;z-index:3;background:#000b;color:#fff;padding:6px 10px;border-radius:8px;font:700 14px/1.2 Arial">● Kamera aus</div><div id="cfl" style="position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:4;background:#1a7f4b;color:#fff;padding:10px 16px;border-radius:10px;font:700 17px/1.3 Arial;text-align:center;display:none;box-shadow:0 2px 12px #0006"></div><div style="position:absolute;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;z-index:3"><button id="zm" style="min-width:48px;opacity:.9">−</button><b id="zl" title="Antippen: Auto-Zoom an/aus" style="color:#fff;background:#0009;padding:4px 8px;border-radius:8px;line-height:1.2;cursor:pointer">1.0×</b><button id="zp" style="min-width:48px;opacity:.9">+</button></div></div></div>
 <div class="row" style="margin-bottom:10px"><button id="c9" class="pri" style="flex:1;min-height:56px">Standbild speichern (Foto zum Hochladen im Chat)</button></div>
 <div class="row"><button id="c1" class="pri">Kamera starten</button><button id="c8">Scheibe automatisch suchen</button><button id="c2">Scheibe markieren</button><button id="c3">Referenz neu setzen (Scheibe leer)</button><button id="c4">Jetzt prüfen</button><button id="c7">Aufnahme ins Training übernehmen</button><button id="c11">Kamera wechseln</button></div>
@@ -809,6 +880,7 @@ function hBind(m){if(HSUB=="form"&&MF&&MF.g){mfBind(m);return}const gb=m.querySe
  if(h=="run"||((h=="x01")&&MCH&&!MCH.done))return go(1);if(h=="plan"||h=="wp")return go(0);if(h=="tour"){MF=null;return go(4)}if(h=="hist")return go(2);if(h=="cam")return go(3);
  if(h=="x01"){MF={pl:[{n:ST.p[ST.cur].name,pid:ST.cur}],start:501,dout:true,ft:2,msg:""};TV={id:null,tab:"",form:null,pan:null,del:null};return go(4)}})}
 function render(){trSync();const m=$("#m");try{document.body.classList.toggle("cmp",GCMP())}catch(e){}gmHost();if(view==3)return;trCamHome();if(view==0)m.innerHTML=plan();else if(view==1)m.innerHTML=train();else if(view==4)m.innerHTML=tour();else if(view==5)m.innerHTML=home();else m.innerHTML=hist();
+ try{document.body.classList.toggle("skc",!!m.querySelector(".vl.tr"))}catch(e){}
  const sv=m.querySelector("svg.b");if(sv)sv.onclick=e=>{const t=e.target.closest("[data-c]");if(!t)return;let x=null,y=null;try{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());x=q.x;y=q.y}catch(_){}if(FIX){fixDart(t.dataset.c,+t.dataset.v,x,y);return}dart(t.dataset.c,+t.dataset.v,x,y)};
  m.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>wpStart(+b.dataset.start));m.querySelectorAll("[data-starta]").forEach(b=>b.onclick=()=>start(b.dataset.starta));
  const q=id=>m.querySelector("#"+id);
@@ -857,6 +929,7 @@ function trainOld(){if(!s)return'<div class="card"><h2>Kein Training aktiv</h2><
 let TRMSG={t:"",at:0};const trMsg=t=>{TRMSG={t,at:Date.now()}};
 const cval=c=>c=="0"?0:c=="DB"?50:c=="SB"?25:(+c.slice(1))*({S:1,D:2,T:3}[c[0]]||1);
 const cshort=c=>c=="0"?"Daneben":c=="SB"?"25":c=="DB"?"Bull":c;
+const rtag=d=>{if(!d||d.c==null)return "";const c=String(d.c);return ' data-r="'+(c=="0"?"0":c=="SB"||c=="DB"?"B":c[0]=="T"?"T":c[0]=="D"?"D":"S")+'"'};
 // Pfeile der aktuellen Aufnahme: mit Kamera die Pfeile, die gerade in der Scheibe stecken; sonst nach Zählung
 function trVis(){const n=s.dn||DL.length,TV=(typeof TURN!="undefined"?TURN:[]).filter(t=>t.tr&&t.sid===s.t0).map(t=>t.dl||(t.dn===DL.length-1?DL[t.dn]:null)).filter(d=>{const i=d?DL.indexOf(d):-1;return i>=0&&i<n});if(TV.length){const i0=Math.min(...TV.map(d=>DL.indexOf(d))),D2=DL.slice(i0,n);return{D:D2.length<=3&&TV.every(d=>D2.includes(d))?D2:TV,cam:1,last:DW.VEND&&TURN.some(t=>t.end&&t.tr&&t.sid===s.t0)?1:0}}
  const D=DL.slice(0,s.dn||DL.length);if(!D.length)return{D:[],last:0};
@@ -882,7 +955,7 @@ function train(){if(MCH)return mView();if(!s)return trainOld();if(s.done)return 
  return`<div class="vl tr">${gBar(esc(s.name||"Training"))}<div class="trgrid"><div class="vcard trb">${board().replace("</svg>",mk+"</svg>")}</div><div>
  <div class="trinfo ov"><div class="k">${top}</div>
  <div class="ovh"><span>${V.last?"Letzte Aufnahme":"Aktuelle Aufnahme"}${V.cam?" · erkannt":""}</span></div>
- <div class="ovd${V.last?" old":""}${sm?" sm":""}">${bx.map((d,i)=>{const c=d?cshort(d.c):"–";return`<div class="ovs${d?" on":""}${d&&i==V.D.length-1&&!V.last?" nw":""}${FIX&&FIX.i==i?" fx":""}${ck[i]?" chk":""}"${d||!V.last?` data-fix="${i}"`:""}>${ck[i]?'<i class="chkq">?</i>':""}<small>Pfeil ${i+1}${ABT&&!V.last?" · "+ABT[i]:""}</small><i class="ovi">${DSVG}</i><b class="${d?"":"e"}${c.length>4?" dn":""}">${c}</b>${sm?`<span>${d?(d.b?"Bust":(d.v||0)+" P."):""}</span>`:""}</div>`}).join("")}${sm?`<div class="ovs sum"><small>Summe</small><b>${V.D.length?sum:"–"}</b></div>`:""}</div>
+ <div class="ovd${V.last?" old":""}${sm?" sm":""}">${bx.map((d,i)=>{const c=d?cshort(d.c):"–";return`<div class="ovs${d?" on":""}${d&&i==V.D.length-1&&!V.last?" nw":""}${FIX&&FIX.i==i?" fx":""}${ck[i]?" chk":""}"${rtag(d)}${d||!V.last?` data-fix="${i}"`:""}>${ck[i]?'<i class="chkq">?</i>':""}<small>Pfeil ${i+1}${ABT&&!V.last?" · "+ABT[i]:""}</small><i class="ovi">${DSVG}</i><b class="${d?"":"e"}${c.length>4?" dn":""}">${c}</b>${sm?`<span>${d?(d.b?"Bust":(d.v||0)+" P."):""}</span>`:""}</div>`}).join("")}${sm?`<div class="ovs sum"><small>Summe</small><b>${V.D.length?sum:"–"}</b></div>`:""}</div>
  <div class="ovrow"><div class="ovl">${lbl}</div><div class="ovz${zc}">${big}</div>${side?`<div class="ovq"><small>${side.l}</small><b>${side.v}</b></div>`:"<div></div>"}</div>
  ${sub?`<div class="trsub">${sub}</div>`:""}${bar!=null?`<div class="trbar"><i style="width:${Math.min(100,bar*100)}%"></i></div>`:""}
  ${bust?'<div class="trmsg b">Bust – Rest zurückgesetzt</div>':fresh&&TRMSG.t?`<div class="trmsg">${TRMSG.t}</div>`:""}</div>
@@ -1510,7 +1583,7 @@ function gView(){const M=MCH,G=GAMES[M.g],n=M.pl.length,i=M.cur,live=camLive(),f
  ${G.side?"":`<div class="mpcs" style="grid-template-columns:repeat(${Math.min(n,4)},1fr)">${cards}</div>`}
  <div class="trgrid"><div class="vcard trb">${bd.replace("</svg>",mk+"</svg>")}</div><div>
  <div class="trinfo">${info}</div>${G.side?G.side(M):""}
- <div class="trvis"><div class="trvh">Aufnahme ${esc(M.pl[M.wait&&M.last?M.last.i:i].n)}${live?" · Kameras zählen":" · Treffer antippen"}</div><div class="trboxes">${bx.map((d,q)=>`<div class="${d?"on":""}${d&&q==M.vis.length-1&&!M.wait?" nw":""}${FIX&&FIX.i==q?" fx":""}${ck[q]?" chk":""}"${d||!MCH.wait?` data-fix="${q}"`:""}>${ck[q]?'<i class="chkq">?</i>':""}<small>Pfeil ${q+1}</small><b${d&&d.c=="0"?' class="dn"':""}>${d?cshort(d.c):"–"}</b><span>${d?G.box(d):""}</span></div>`).join("")}<div class="sum"><small>${G.sl||"Summe"}</small><b>${M.vis.length?G.sum(M.vis,M):"–"}</b></div></div>${fixBar(M.vis.length,ck.some(Boolean))}</div>
+ <div class="trvis"><div class="trvh">Aufnahme ${esc(M.pl[M.wait&&M.last?M.last.i:i].n)}${live?" · Kameras zählen":" · Treffer antippen"}</div><div class="trboxes">${bx.map((d,q)=>`<div class="${d?"on":""}${d&&q==M.vis.length-1&&!M.wait?" nw":""}${FIX&&FIX.i==q?" fx":""}${ck[q]?" chk":""}"${rtag(d)}${d||!MCH.wait?` data-fix="${q}"`:""}>${ck[q]?'<i class="chkq">?</i>':""}<small>Pfeil ${q+1}</small><b${d&&d.c=="0"?' class="dn"':""}>${d?cshort(d.c):"–"}</b><span>${d?G.box(d):""}</span></div>`).join("")}<div class="sum"><small>${G.sl||"Summe"}</small><b>${M.vis.length?G.sum(M.vis,M):"–"}</b></div></div>${fixBar(M.vis.length,ck.some(Boolean))}</div>
  <div class="trbtn"><button id="undo">Rückgängig</button><button id="mnext" class="${M.wait?"mgo":""}">${M.wait?(n==1?"Pfeile gezogen · weiter":"Weiter: "+esc(nxt)):"Pfeile per Hand gezogen"}</button></div>
  <div id="trcam"></div><button id="mabort" class="trfin">Spiel abbrechen</button></div></div></div>`}
 function gEnd(){const M=MCH,G=GAMES[M.g],n=M.pl.length,w=M.win,rows=G.st(M),sv=M.pl.some(p=>p.pid)?" · Statistik im Verlauf gespeichert ✓":"";
@@ -1745,7 +1818,7 @@ function mView(){if(isG())return MCH.done?gEnd():gView();if(MCH.done)return mEnd
  const pi=MCH.wait&&MCH.last?MCH.last.i:i,PS=MCH.P[pi],pav=PS.darts?(PS.pts+(pi==i&&!MCH.wait?MCH.vs-MCH.rem[pi]:0))/PS.darts*3:null,rz=String(MCH.rem[pi]);
  const info=`<div class="trinfo ov"><div class="k">${MCH.wait?"Aufnahme vorbei":esc(MCH.pl[i].n)+" ist dran · Pfeil "+(MCH.vis.length+1)+" von 3"}</div>
  <div class="ovh"><span>Aufnahme ${esc(MCH.pl[pi].n)}${live?" · Kameras zählen":" · Treffer antippen"}</span></div>
- <div class="ovd sm">${bx.map((d,q)=>{const c=d?cshort(d.c):"–";return`<div class="ovs${d?" on":""}${d&&q==MCH.vis.length-1&&!MCH.wait?" nw":""}${FIX&&FIX.i==q?" fx":""}${ck[q]?" chk":""}"${d||!MCH.wait?` data-fix="${q}"`:""}>${ck[q]?'<i class="chkq">?</i>':""}<small>Pfeil ${q+1}</small><i class="ovi">${DSVG}</i><b class="${d?"":"e"}${c.length>4?" dn":""}">${c}</b><span>${d?(d.b?"Bust":(d.v||0)+" P."):""}</span></div>`}).join("")}<div class="ovs sum"><small>Summe</small><b>${MCH.vis.length?sum:"–"}</b></div></div>
+ <div class="ovd sm">${bx.map((d,q)=>{const c=d?cshort(d.c):"–";return`<div class="ovs${d?" on":""}${d&&q==MCH.vis.length-1&&!MCH.wait?" nw":""}${FIX&&FIX.i==q?" fx":""}${ck[q]?" chk":""}"${rtag(d)}${d||!MCH.wait?` data-fix="${q}"`:""}>${ck[q]?'<i class="chkq">?</i>':""}<small>Pfeil ${q+1}</small><i class="ovi">${DSVG}</i><b class="${d?"":"e"}${c.length>4?" dn":""}">${c}</b><span>${d?(d.b?"Bust":(d.v||0)+" P."):""}</span></div>`}).join("")}<div class="ovs sum"><small>Summe</small><b>${MCH.vis.length?sum:"–"}</b></div></div>
  <div class="ovrow"><div class="ovl">Rest</div><div class="ovz${rz.length>=4?" m":""}">${rz}</div><div class="ovq"><small>Ø</small><b>${pav==null?"–":pav.toFixed(1)}</b></div></div>
  ${MCH.wait?`<div class="trsub mwait">${MCH.solo?"Pfeile ziehen – dann geht es weiter":`Pfeile ziehen – dann ist <b>${esc(nxt)}</b> dran`}</div>`:""}
  ${fresh&&TRMSG.t?`<div class="trmsg">${TRMSG.t}</div>`:""}</div>
@@ -2360,7 +2433,7 @@ function autoTry(n){setTimeout(()=>{if(!cv.srcObject)return;const fc=()=>"Farbpu
 $("#c8").onclick=()=>{cm("Ich suche die Scheibe …");autoTry(0)};
 $("#c9").onclick=()=>{try{snap()}catch(e){cm("Standbild konnte nicht gespeichert werden: "+(e&&e.message||e))}};
 function snap(){if(!cv.videoWidth)return cm("Kein Kamerabild.");const vw=cv.videoWidth,vh=cv.videoHeight,k=Math.min(1,1600/vw),w=Math.round(vw*k),h=Math.round(vh*k),pn=ref?3:2,
- lines=["Version 98 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
+ lines=["Version 99 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
  const pt=h>w,P=[0,1,2].map(i=>pt?[i*w,0]:[0,i*h]),cw=Math.max(pt?w*pn:w,960),ih=pt?h:h*pn;
  const c=document.createElement("canvas");c.width=cw;let g=c.getContext("2d");g.font="16px Arial";const wl=[];lines.forEach(l=>{let cur="";const mw=t=>{try{const m=g.measureText(t);return m&&m.width>=0?m.width:t.length*8}catch(e){return t.length*8}};l.split(" ").forEach(p=>{const t=cur?cur+" "+p:p;if(cur&&mw(t)>cw-16){wl.push(cur.replace(/ \|$/,""));cur="   "+(p=="|"?"":p)}else cur=t});wl.push(cur)});
  c.height=ih+30+wl.length*24;g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
@@ -3097,7 +3170,7 @@ function keepScan(){const W=DUO.kw;if(!W||!W.length)return;const now=Date.now();
 function tdSave(){clearTimeout(DUO.tdT);const T=DUO.td;DUO.td=null;if(!T)return;let nb=0;
  // Kameras, die nicht geantwortet haben (z. B. Pi abgestürzt): aus der laufenden Sicherung auf dem Tablet
  for(const id in (DUO.cbk||{}))if(!T.cams[id]){const b=DUO.cbk[id];if(!b.log.length&&!b.rec.length)continue;nb++;T.cams[id]={id,log:b.log.slice(),rec:b.rec.slice(),zahl:b.z,aw:800,w:1280,h:720,st:"Sicherung",cal:b.rec.length?b.rec[b.rec.length-1].cal:null,turn:[],backup:1}}for(const id in T.cams){const L=DUO.keep&&DUO.keep[id];if(L&&L.length)T.cams[id].keep=L.slice()}const k=Object.keys(T.cams).length;if(!k){cm("Keine Testdaten angekommen. Sind die Kameras verbunden?");return}
- try{const o={app:"dart-testdaten",v:98,at:new Date().toISOString(),log:LOG.slice(-2500),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),cams:T.cams},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
+ try{const o={app:"dart-testdaten",v:99,at:new Date().toISOString(),log:LOG.slice(-2500),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),cams:T.cams},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
   a.href=URL.createObjectURL(bl);a.download="dart-testdaten-"+[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,"0")).join("")+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   cm("Testdaten von "+k+" Kamera"+(k==1?"":"s")+" gespeichert, mit "+PFL.length+" Pfeilen der Sitzung (davon "+PFL.filter(t=>t.man).length+" von Hand korrigiert)"+(nb?" ("+nb+" davon aus der Sicherung auf dem Tablet, weil die Kamera nicht geantwortet hat)":"")+" (Ordner „Downloads“). Die Datei kannst du im Chat hochladen.")}catch(e){cm("Testdaten konnten nicht gespeichert werden: "+(e&&e.message||e))}}
 function duoImgClick(e){const el=e.target&&e.target.closest?e.target.closest("img[data-src]"):null;if(!el)return;const r=el.getBoundingClientRect(),id=el.dataset.src,s=DUO.src[id];
