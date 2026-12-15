@@ -15,13 +15,18 @@
 import base64, collections, glob, http.server, json, os, re, shutil, struct, subprocess, sys, threading, time
 import cv2, numpy as np
 
-VERSION = "0.11"
+VERSION = "0.12"
 STARTNR = int(time.time() * 1000)                       # daran erkennt die Brücke, dass dieses Programm neu gestartet wurde
 PORT = int(os.environ.get("DART_PORT", "8771"))
 HOME = os.path.expanduser("~")
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.environ.get("DART_DATEN", os.path.join(HOME, ".dart"))
 FAKE = os.environ.get("DART_FAKE", "")
+# 0.12: feste Kamera-Nummern (Lukas 15.12. abends: Kabel an der oberen Kamera war herausgerutscht – der Pi sah nur 2 Kameras und
+#       nummerierte sie einfach neu: die untere linke hieß plötzlich „Kamera 1“ und bekam die Einstellungen der oberen (kern1.json)).
+#       Jetzt merkt sich das Programm in ~/.dart/kameras.json, welche USB-Buchse welche Kamera ist. Fehlt eine, behalten die anderen
+#       ihre Nummer; die fehlende wird klar gemeldet („Kamera 1 (oben) FEHLT …“) und weiter alle 3 s gesucht – sobald sie wieder steckt,
+#       läuft sie ohne Neustart weiter. Steckt eine Kamera in einer anderen Buchse, bekommt sie die Nummer der fehlenden.
 # 0.11: WLAN im Protokoll (Lukas 13./14.12.: dreimal hing die Verbindung zum Tablet 40–165 s, jedes Mal beim Ziehen der Pfeile).
 #       Jede Sekunde /proc/net/wireless lesen: Signal (dBm) und ob das WLAN steht. Sofort ins Protokoll: WLAN weg / wieder da / sehr
 #       schwach (unter -80 dBm); alle 5 Minuten Signal und schwächster Wert. Hängt der Pi am Kabel (eth0), steht dort „LAN“.
@@ -107,6 +112,62 @@ def kamera_pfade():
     return p[:3]
 
 
+KMAP = os.path.join(DATEN, "kameras.json")               # 0.12: welche USB-Buchse welche Kamera ist
+LAGE = {1: "oben", 2: "unten links", 3: "unten rechts"}
+BYPATH = "/dev/v4l/by-path/"
+
+
+def kname(p):
+    return os.path.basename(p).replace("-video-index0", "")
+
+
+def kamera_zuordnung(pf, speichern=True):
+    """0.12: [Pfad Kamera 1, 2, 3] und Protokollzeilen. Gemerkte Buchsen behalten ihre Nummer; eine fehlende Kamera behält ihren
+    Pfad (dann sucht ihr Thread weiter), eine neue Buchse füllt die Nummer einer fehlenden. Ohne gemerkte Zuordnung wie bis 0.11."""
+    gef = {os.path.basename(p): p for p in pf}
+    try:
+        alt = json.load(open(KMAP))
+        alt = {int(k): str(v) for k, v in alt.items() if str(k) in ("1", "2", "3") and v}
+    except Exception:
+        alt = {}
+    zeilen, nr = [], {}
+    for i, b in alt.items():
+        if b in gef:
+            nr[i] = b
+    neu = [b for b in sorted(gef) if b not in nr.values()]
+    for i in (1, 2, 3):
+        if i not in nr and neu:
+            b = neu.pop(0)
+            if i in alt:
+                zeilen.append("  Kamera %d (%s) steckt jetzt in Anschluss %s (vorher %s)" % (i, LAGE[i], kname(b), kname(alt[i])))
+            nr[i] = b
+    pfade = []
+    for i in (1, 2, 3):
+        if i in nr:
+            pfade.append(gef[nr[i]])
+            zeilen.append("  Kamera %d (%s) = Anschluss %s" % (i, LAGE[i], kname(nr[i])))
+        elif i in alt:
+            pfade.append(BYPATH + alt[i])
+            zeilen.append("  Kamera %d (%s) FEHLT – Anschluss %s meldet keine Kamera (Kabel lose oder nicht eingesteckt?). "
+                          "Die anderen behalten ihre Nummer, sie wird weiter gesucht." % (i, LAGE[i], kname(alt[i])))
+        else:
+            pfade.append("")
+            zeilen.append("  Kamera %d (%s) FEHLT" % (i, LAGE[i]))
+    if not alt and len(gef) < 3:
+        zeilen.append("  Achtung: nur %d Kameras und noch keine gemerkte Zuordnung – die Nummern können vertauscht sein." % len(gef))
+    if speichern and len(gef) >= 3 and all(i in nr for i in (1, 2, 3)):
+        neu_map = {str(i): nr[i] for i in (1, 2, 3)}
+        if neu_map != {str(k): v for k, v in alt.items()}:
+            try:
+                os.makedirs(DATEN, exist_ok=True)
+                json.dump(neu_map, open(KMAP + ".neu", "w"))
+                os.replace(KMAP + ".neu", KMAP)
+                zeilen.append("  Zuordnung gemerkt (%s)" % KMAP)
+            except Exception as e:
+                zeilen.append("  Zuordnung nicht gespeichert: %s" % e)
+    return pfade, zeilen
+
+
 class Kamera(threading.Thread):
     """Liest eine Kamera dauernd aus. Das neueste Bild steht in .bild (BGR, 1280x720)."""
     def __init__(self, nr, pfad):
@@ -156,6 +217,8 @@ class Kamera(threading.Thread):
                 pass
 
     def oeffnen(self):
+        if self.pfad.startswith(BYPATH) and not os.path.exists(self.pfad):   # 0.12: Kamera nicht eingesteckt
+            return None, "nicht eingesteckt – Anschluss %s meldet keine Kamera (Kabel lose?)" % kname(self.pfad)
         dev = os.path.realpath(self.pfad)
         cap = cv2.VideoCapture(dev, cv2.CAP_V4L2)
         if not cap.isOpened():
@@ -843,7 +906,12 @@ def selbsttest():
     """python3 dart-pi.py --test : jede Kamera kurz öffnen, 40 Bilder lesen, Ergebnis zeigen (Browser-Fenster müssen zu sein)."""
     pf = kamera_pfade()
     print("Gefundene USB-Kameras: %d" % len(pf))
+    pf, zeilen = kamera_zuordnung(pf, speichern=False)
+    for z in zeilen:
+        print(z)
     for i, p in enumerate(pf, 1):
+        if not p:
+            continue
         k = Kamera(i, p)
         try:
             cap, info = k.oeffnen()
@@ -885,8 +953,9 @@ def main():
         pf = kamera_pfade()
     if not FAKE:
         log("USB-Kameras gefunden: %d" % len(pf))
-        for i, p in enumerate(pf, 1):
-            log("  Kamera %d = Anschluss %s" % (i, os.path.basename(p).replace("-video-index0", "")))
+        pf, zeilen = kamera_zuordnung(pf)
+        for z in zeilen:
+            log(z)
     kams = [Kamera(i + 1, pf[i] if i < len(pf) else "") for i in range(3)]
     for k in kams:
         if FAKE or k.pfad:
