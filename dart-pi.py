@@ -15,13 +15,16 @@
 import base64, collections, glob, http.server, json, os, re, shutil, struct, subprocess, sys, threading, time
 import cv2, numpy as np
 
-VERSION = "0.10"
+VERSION = "0.11"
 STARTNR = int(time.time() * 1000)                       # daran erkennt die Brücke, dass dieses Programm neu gestartet wurde
 PORT = int(os.environ.get("DART_PORT", "8771"))
 HOME = os.path.expanduser("~")
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.environ.get("DART_DATEN", os.path.join(HOME, ".dart"))
 FAKE = os.environ.get("DART_FAKE", "")
+# 0.11: WLAN im Protokoll (Lukas 13./14.12.: dreimal hing die Verbindung zum Tablet 40–165 s, jedes Mal beim Ziehen der Pfeile).
+#       Jede Sekunde /proc/net/wireless lesen: Signal (dBm) und ob das WLAN steht. Sofort ins Protokoll: WLAN weg / wieder da / sehr
+#       schwach (unter -80 dBm); alle 5 Minuten Signal und schwächster Wert. Hängt der Pi am Kabel (eth0), steht dort „LAN“.
 # 0.10: Bewegungs-Wecker (wie Autodarts: erst billig auf Bewegung prüfen, dann genau auswerten). Wartet ein Rechenkern auf seine
 # nächste Ruhe-Prüfung (alle ~0,38 s), schaut dieses Programm alle 0,1 s in ein Mini-Bild (160x90 grau). Ändert sich dort etwas,
 # bekommt der Kern sein nächstes Bild sofort ("_wake"). Die Auswertung im Kern ist unverändert; die 0,38-s-Prüfung bleibt als Netz.
@@ -35,6 +38,40 @@ LOCK = threading.Lock()
 
 def hm():
     return time.strftime("%H:%M:%S")
+
+WLANF = os.environ.get("DART_WLAN_FILE", "/proc/net/wireless")
+
+def wlan_lesen():
+    """{"if": Name, "dbm": Signal} des ersten WLAN, {"lan": 1} wenn ein Kabel steckt; None = kein WLAN gefunden."""
+    w = None
+    try:
+        for z in open(WLANF).read().splitlines()[2:]:
+            t = z.replace(":", " ").split()
+            if len(t) >= 4:
+                w = {"if": t[0], "dbm": float(t[3].rstrip("."))}
+                break
+    except Exception:
+        w = None
+    try:
+        for n in sorted(os.listdir("/sys/class/net")):
+            if n.startswith(("eth", "en")) and open("/sys/class/net/%s/carrier" % n).read().strip() == "1":
+                return {"lan": 1, "if": n, "dbm": (w or {}).get("dbm")}
+    except Exception:
+        pass
+    if w:
+        try:
+            if open("/sys/class/net/%s/operstate" % w["if"]).read().strip() not in ("up", "unknown"):
+                return None
+        except Exception:
+            pass
+    return w
+
+def wlan_text(w):
+    if w is None:
+        return "WLAN weg"
+    if w.get("lan"):
+        return "LAN (Kabel)"
+    return "WLAN %.0f dBm" % w["dbm"]
 
 def log(text):
     with LOCK:
@@ -483,9 +520,30 @@ class Zentrale:
 
     def takt(self):
         start, letzter, lastlog = time.monotonic(), 0.0, time.monotonic()
+        self.wlz, self.wlz_min, self.wlz_weg, self.wlz_schw = wlan_lesen(), None, 0.0, False
         while True:
             time.sleep(1)
             jetzt = time.monotonic()
+            # 0.11: WLAN beobachten – Wechsel sofort ins Protokoll
+            try:
+                w = wlan_lesen()
+                if w is None and self.wlz is not None:
+                    self.wlz_weg = jetzt
+                    log("WLAN weg (vorher %s)" % wlan_text(self.wlz))
+                elif w is not None and self.wlz is None and self.wlz_weg:
+                    log("WLAN wieder da nach %.0f s (%s)" % (jetzt - self.wlz_weg, wlan_text(w)))
+                if w is not None and not w.get("lan") and w.get("dbm") is not None:
+                    if self.wlz_min is None or w["dbm"] < self.wlz_min:
+                        self.wlz_min = w["dbm"]
+                    if w["dbm"] < -80 and not self.wlz_schw:
+                        self.wlz_schw = True
+                        log("WLAN sehr schwach: %.0f dBm" % w["dbm"])
+                    elif w["dbm"] >= -75 and self.wlz_schw:
+                        self.wlz_schw = False
+                        log("WLAN wieder besser: %.0f dBm" % w["dbm"])
+                self.wlz = w
+            except Exception:
+                pass
             if jetzt - lastlog >= 300:
                 lastlog = jetzt
                 try:
@@ -496,7 +554,9 @@ class Zentrale:
                     te = subprocess.run(["vcgencmd", "measure_temp"], capture_output=True, text=True, timeout=2).stdout.strip().replace("temp=", "") or "?"
                 except Exception:
                     te = "?"
-                log("Last %s | Temperatur %s | Bewegungs-Wecker %s" % (la, te, " ".join("K%d %d/%d" % (k.nr, k.nweck, k.nmot) for k in self.kams)))
+                wt = wlan_text(self.wlz) + (" (schwächster Wert %.0f dBm)" % self.wlz_min if self.wlz_min is not None and self.wlz and not self.wlz.get("lan") else "")
+                self.wlz_min = None
+                log("Last %s | Temperatur %s | %s | Bewegungs-Wecker %s" % (la, te, wt, " ".join("K%d %d/%d" % (k.nr, k.nweck, k.nmot) for k in self.kams)))
             # Wächter: meldet sich die Brücke 12 s lang nicht (Browser eingefroren oder abgestürzt), wird sie beendet – der Start-Wächter öffnet sie neu.
             # Die Brücke ohne Browser fragt spätestens alle 4 s neu ab und startet in 1–2 s: dort reichen 9 s.
             if jetzt - start > 45 and jetzt - max(self.bruecke, letzter) > (9 if self.br.get("vis") == "node" else 12):
@@ -751,8 +811,11 @@ def status_text(Z):
         z.append("Kamera %d (Zahl %s): %s | %.0f Bilder/s | letztes Bild vor %s | %s" % (k.nr, Z.zahlen[k.nr - 1], k.status.upper() if k.status != "ok" else "ok", k.fps,
                                                                               ("%.1f s" % alter) if alter >= 0 else "–", kt))
     try:
-        z.append("Last %s | Temperatur %s" % (open("/proc/loadavg").read().split()[0],
-                                             subprocess.run(["vcgencmd", "measure_temp"], capture_output=True, text=True, timeout=2).stdout.strip().replace("temp=", "") or "?"))
+        te = subprocess.run(["vcgencmd", "measure_temp"], capture_output=True, text=True, timeout=2).stdout.strip().replace("temp=", "") or "?"
+    except Exception:
+        te = "?"
+    try:
+        z.append("Last %s | Temperatur %s | %s" % (open("/proc/loadavg").read().split()[0], te, wlan_text(wlan_lesen())))
     except Exception:
         pass
     with LOCK:

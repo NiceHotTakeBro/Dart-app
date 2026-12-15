@@ -669,7 +669,7 @@ html.gruen #cam .edet>summary::after{color:var(--gold)}
 <nav><button id="n5">Start</button><button id="n0" class="on">Wochenplan</button><button id="n1">Training</button><button id="n2">Verlauf</button><button id="n4">Turnier</button><button id="n3" hidden>Einrichtung</button></nav>
 <div id="gmh"></div><main id="m"></main>
 <section id="cam" hidden style="padding:0 10px 24px;max-width:1100px;margin:auto">
-<div class="card ehead"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung <span class="mu" style="font-weight:400">· Version 101</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg"></div></div>
+<div class="card ehead"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung <span class="mu" style="font-weight:400">· Version 102</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg"></div></div>
 <div class="card esec" id="duo"><div class="eh"><b>Ring-Kameras</b><small>Raspberry Pi mit drei Kameras</small></div><div id="dbox"></div><div class="row erole"><span class="mu">Dieses Gerät:</span><button id="d1">Hauptgerät (Tablet)</button><button id="d2">Weitere Kamera (Handy / Ring)</button></div><div id="rbox" style="margin-top:8px"></div></div>
 <div class="card esec"><div class="eh"><b>Aussehen</b></div><div class="row" id="thsel"><span class="thl">Design:</span><button data-th="gruen">Turnier-Grün</button><button data-th="dark">Dunkel</button><button data-th="light">Hell</button></div></div>
 <details class="card edet" id="cmore"><summary><b>Mehr</b><small>Protokoll, Code ändern, Kameras ausschalten</small></summary><div id="dbox2"></div></details>
@@ -695,6 +695,8 @@ if(!ST){let old=null;try{old=JSON.parse(localStorage.getItem(K))}catch(e){}
 const useP=id=>{ST.cur=id;DB=ST.p[id].db;DB.sessions=DB.sessions||[];DB.cam=ST.cam};if(!ST.p.pa){ST.p.pa={name:"Lukas Advanced",db:{sessions:[],notes:{}}};try{localStorage.setItem("dart_v2",JSON.stringify(ST))}catch(e){}}
 // v101 (Lukas 13.12.): Profil „Lukas“ (p1) einmalig ausblenden – Daten bleiben gespeichert (ST.p.p1.hid), Start dann mit Lukas Advanced. Neu angelegte Speicher (m101) behalten p1.
 if(!ST.m101){ST.m101=1;if(ST.p.p1&&ST.p.pa)ST.p.p1.hid=1;try{localStorage.setItem("dart_v2",JSON.stringify(ST))}catch(e){}}
+// v102 (Lukas 14.12.): Jolina trainiert mit den Plänen von Lukas Advanced (eigene Daten) – einmalig
+if(!ST.m102){ST.m102=1;for(const k in ST.p)if(k!=="pa"&&/jolina/i.test(ST.p[k].name||""))ST.p[k].adv=1;try{localStorage.setItem("dart_v2",JSON.stringify(ST))}catch(e){}}
 const pfVis=id=>!!ST.p[id]&&!ST.p[id].hid;useP(pfVis("p1")?"p1":ST.p.pa?"pa":ST.cur);
 let SAVEERR=0;const save=()=>{try{localStorage.setItem("dart_v2",JSON.stringify(ST));SAVEERR=0}catch(e){try{localStorage.removeItem("dart_tr");try{TRLAST="!"}catch(_){}localStorage.setItem("dart_v2",JSON.stringify(ST));SAVEERR=0}catch(_){SAVEERR=1}}};
 const B=(t,n,g,r)=>({t,n,g,r,d:0,h:0}),NUM=[...Array(20)].map((_,i)=>i+1);
@@ -709,7 +711,7 @@ sa:{n:"Spieltag (Wochentest)",x:"10 Legs 501 mit Double-Out. Dein Average hier z
 so:{n:"Locker",x:"15 bis 20 Minuten frei werfen, ohne Druck.",m:"free"}};
 // ===== v78: Profil „Lukas Advanced“ – 8 Trainingspläne (letsplaydarts.de), gezählt in Prozent =====
 const ADVID="pa",AK=["a6","a7","a8","a3","a2","a4","a1","a5"],COG=["co","c40","c120"];
-const isAdv=()=>ST.cur===ADVID;
+const isAdv=()=>ST.cur===ADVID||!!(ST.p[ST.cur]&&ST.p[ST.cur].adv);const advN=()=>ST.cur===ADVID?"Lukas Advanced":"Advanced";const advStd=()=>isAdv()&&ST.cur!==ADVID&&DB.sessions.some(r=>!(r.adv||PA[r.k]));
 const BA=(t,n,sx,o)=>Object.assign({t,n,g:sx,sx,d:0,h:0},o||{});
 const AWU=[["D20","D10","D5"],["D16","D8","D4"],["D12","D6","D3"]];
 const aWU=()=>[BA("DB",9,"wu",{wl:"3 × 3 auf Bullseye"})].concat(...AWU.map(T=>Array.from({length:3},()=>T.map(t=>BA(t,1,"wu",{wl:T.join(" / ")}))).flat()));
@@ -815,13 +817,13 @@ const WPLA={a1:["Checkout-Quote",r=>aCO(r,["co","c40"]),{p:1}],a2:["51 auf 20",r
 function aChips(k){const B=PA[k].b(),o=[];let last=null;B.forEach(b=>{const key=b.sx+"|"+(b.set||0);if(key===last&&b.sx!="dr")return;if(b.sx=="dr"&&last&&last.startsWith("dr|"))return;last=key;
  const L=B.filter(x=>x.sx==b.sx&&(x.set||0)==(b.set||0)||b.sx=="dr"&&x.sx=="dr");o.push((AXN[b.sx]||b.sx).replace(/^\d+ Pfeile auf (die )?/,"").replace(" · Singles","")+" · "+(COG.includes(b.sx)?L.length+(b.sx=="c120"?" Runden":" Checkouts"):vSum(L.map(x=>x.n))+" Pfeile"))});return o}
 function aPlan(){const run=(s&&!s.done&&s.darts>0)||(MCH&&!MCH.done);
- let t=`<div class="vl wp"><div class="wphero"><div><div class="k">Lukas Advanced · Trainingspläne</div><h1>Such dir einen Plan aus</h1><p>8 Pläne – jeder mit Aufwärmen, Round the Board und einem Schwerpunkt. Gezählt wird in Prozent, damit du siehst, wie du dich steigerst. Du kannst jederzeit unterbrechen – die App macht beim nächsten Öffnen an derselben Stelle weiter.</p></div>
+ let t=`<div class="vl wp"><div class="wphero"><div><div class="k">${advN()} · Trainingspläne</div><h1>Such dir einen Plan aus</h1><p>8 Pläne – jeder mit Aufwärmen, Round the Board und einem Schwerpunkt. Gezählt wird in Prozent, damit du siehst, wie du dich steigerst. Du kannst jederzeit unterbrechen – die App macht beim nächsten Öffnen an derselben Stelle weiter.</p></div>
  <div class="wpact">${(()=>{const r=DB.sessions.find(x=>PA[x.k]);if(!r)return`<div class="wplast"><small>Zuletzt</small><b>–</b><small>noch kein Plan gemacht</small></div>`;const w=WPLA[r.k];return`<div class="wplast"><small>Zuletzt · Plan ${PA[r.k].nr} · ${vDate(r.date)}</small><b>${vFmt(w[1](r),w[2])}</b><small>${esc(PA[r.k].n)} · ${w[0]}</small></div>`})()}${run?`<button class="wpgo" id="wpgo">Training fortsetzen</button><div class="wpsub">läuft: ${esc(MCH&&!MCH.done?MCH.lab:s.name)}</div>`:""}</div></div>`;
  t+=`<div class="wpgrid">${AK.map(k=>{const p=PA[k],l=wpLast(k);return`<div class="wpcard"><div class="wptop"><span class="wpday">${p.nr}</span><span class="wpdn">Plan ${p.nr}</span></div>
   <h3>${esc(p.n)}</h3><p>${esc(p.x)}</p><div class="wpchips l">${aChips(k).map(c=>`<span>${esc(c)}</span>`).join("")}</div>
   <div class="wpft"><div class="wpl"><small>${l.l||"Zuletzt"}${l.d&&l.l?" · "+l.d:""}</small><b>${l.h}</b>${l.a}</div><button data-starta="${k}">Starten</button></div></div>`}).join("")}</div></div>`;return t}
 function aOver(){const S=DB.sessions.filter(r=>r.adv||PA[r.k]),f=k=>vSes(k);
- let t=`<div class="vcard vkpi v4k"><div class="vttl">Lukas Advanced · Übersicht</div><div><small>Einheiten</small><b>${S.length}</b></div><div><small>Pfeile</small><b>${vSum(S.map(r=>r.darts))}</b></div><div><small>Pläne gemacht</small><b>${AK.filter(k=>f(k).length).length} von 8</b></div><div><small>Zuletzt</small><b>${S.length?vDate(S[0].date):"–"}</b></div></div>`;
+ let t=`<div class="vcard vkpi v4k"><div class="vttl">${advN()} · Übersicht</div><div><small>Einheiten</small><b>${S.length}</b></div><div><small>Pfeile</small><b>${vSum(S.map(r=>r.darts))}</b></div><div><small>Pläne gemacht</small><b>${AK.filter(k=>f(k).length).length} von 8</b></div><div><small>Zuletzt</small><b>${S.length?vDate(S[0].date):"–"}</b></div></div>`;
  t+=`<div class="vcard"><div class="vh3">Deine Pläne</div><div style="overflow-x:auto"><table class="vtab"><tr><th>Plan</th><th>Mal</th><th>Zuletzt</th><th>Wert</th><th>Vorher</th></tr>${AK.map(k=>{const L=f(k),w=WPLA[k],v=L[0]?w[1](L[0]):null,pv=L[1]?w[1](L[1]):null;
   return`<tr><td><b>${PA[k].nr}</b> · ${esc(PA[k].n)}</td><td>${L.length}</td><td>${L[0]?vDate(L[0].date):"–"}</td><td>${w[0]}: ${vFmt(v,w[2])} ${vArrow(v,pv,w[2])}</td><td>${pv!=null?vFmt(pv,w[2]):"–"}</td></tr>`}).join("")}</table></div></div>`;
  t+=`<div class="vcard"><div class="vh3">Alle Einheiten (${S.length})</div>${S.length?`<div style="overflow-x:auto"><table class="vtab"><tr><th>Datum</th><th>Plan</th><th>Pfeile</th><th>Dauer</th><th>Wert</th></tr>${S.slice(0,40).map(r=>{const w=WPLA[r.k];return`<tr><td>${vDate(r.date)}</td><td>${esc(r.name)}</td><td>${r.darts}</td><td>${r.dur||"–"} min</td><td>${w?w[0]+": "+vFmt(w[1](r),w[2]):""}${r.note?" · "+esc(r.note):""}</td></tr>`}).join("")}</table></div>`:'<div class="mu">Noch keine Advanced-Einheit gespeichert. Starte einen Plan unter „Training“.</div>'}</div>`;
@@ -981,7 +983,7 @@ function camCount(){try{const now=Date.now();return ROLE=="main"&&DUO.on?Object.
 function home(){if(HSUB=="form"&&MF&&MF.g)return mForm();if(HSUB=="sp")return gPick();const tk=DAYS[today],p=P[tk]||{},run=s&&!s.done,mr=MCH&&!MCH.done,n=(DB.sessions||[]).length,nc=camCount(),soon='<i class="hsoon">kommt als Nächstes</i>';
  return`<div class="vl hm">${run||mr?`<button class="hrun" data-h="run">▶ ${mr?esc(MCH.lab)+" läuft":"Training läuft"} – fortsetzen</button>`:""}
  <div class="hmg">
-  <button class="ht t-tr" data-h="plan">${isAdv()?`<small>Lukas Advanced</small><b>Training</b><span>8 Pläne – selbst wählen</span>`:`<small>Heute · ${DN[today]}</small><b>Training</b><span>${esc(wpN(tk))}</span>`}</button>
+  <button class="ht t-tr" data-h="plan">${isAdv()?`<small>${advN()}</small><b>Training</b><span>8 Pläne – selbst wählen</span>`:`<small>Heute · ${DN[today]}</small><b>Training</b><span>${esc(wpN(tk))}</span>`}</button>
   <button class="ht t-x" data-h="x01"><small>301 · 501</small><b>X01</b><span>allein oder gegeneinander</span></button>
   <button class="ht t-cr" data-h="cricket"><small>20 bis 15 und Bull</small><b>Cricket</b><span>allein oder gegeneinander</span></button>
   <button class="ht t-sp" data-h="spiele"><small>Training und Party</small><b>Spiele</b><span>Around the Clock, Bob's 27, Shanghai, Killer, Halve-It, High Score</span></button>
@@ -1239,7 +1241,7 @@ function vOver(){const R=rows(),S=DB.sessions,sa=S.filter(x=>x.k=="sa"),last=sa.
   return`<tr><td>${r.date.split("-").reverse().join(".")}</td><td>${r.name}</td><td>${r.darts}</td><td>${r.avg}</td><td>${e}${r.note?" · "+esc(r.note):""}</td></tr>`}).join("")}</table></div>`:'<div class="mu">Noch keine Einheiten gespeichert.</div>'}</div>`;
  t+=`<div class="vcard"><div class="vh3">Sicherung</div><div class="mu" id="bks" style="margin-bottom:8px;font-size:15px"></div><div class="mu" style="margin-bottom:8px">Deine Daten liegen in diesem Browser und – sobald die Ring-Kameras verbunden sind – zusätzlich auf dem Raspberry Pi. Fehlt dem Tablet etwas, holt es sich die Daten beim nächsten Verbinden automatisch zurück. Für ganz sicher: ab und zu eine Sicherung herunterladen.</div><div class="row" style="justify-content:flex-start"><button id="bk1">Sicherung herunterladen</button><button id="bk2">Sicherung laden</button><input id="bkf" type="file" accept=".json,application/json" hidden><button id="reset">Alle Daten dieses Profils löschen</button></div><div class="mu" id="bkm" style="margin-top:6px"></div></div>`;
  return t}
-function hist(){if(isAdv()&&VT>=1&&VT<=9)VT=0;if(!isAdv()&&VT>=21&&!(AK[VT-21]&&vSes(AK[VT-21]).length))VT=0;return`<div class="vl">${SAVEERR?'<div class="vcard" style="background:#d64545;color:#fff"><b>Der Speicher im Browser ist voll – die letzten Änderungen wurden nicht gespeichert.</b> Bitte unter Übersicht eine Sicherung herunterladen und Bescheid geben.</div>':""}<div class="vtabs">${(isAdv()?[0,21,22,23,24,25,26,27,28,10,11]:VTO.concat(AK.map((k,j)=>21+j).filter(i=>vSes(AK[i-21]).length))).map(i=>`<button data-vt="${i}" class="${VT==i?"on":""}">${i>=21?"Plan "+(i-20):VD[i]}</button>`).join("")}</div>${VT>=21&&VT<=28?vDay(AK[VT-21]):VT==0?(isAdv()?aOver():vOver()):VT==8?vRecs():VT==9?vWeek():VT==10?vMatch():VT==11?vGames():vDay(DAYS[VT-1])}</div>`}
+function hist(){if(isAdv()&&!advStd()&&VT>=1&&VT<=9)VT=0;if(!isAdv()&&VT>=21&&!(AK[VT-21]&&vSes(AK[VT-21]).length))VT=0;return`<div class="vl">${SAVEERR?'<div class="vcard" style="background:#d64545;color:#fff"><b>Der Speicher im Browser ist voll – die letzten Änderungen wurden nicht gespeichert.</b> Bitte unter Übersicht eine Sicherung herunterladen und Bescheid geben.</div>':""}<div class="vtabs">${(isAdv()?[0,21,22,23,24,25,26,27,28].concat(advStd()?[9,8,1,2,3,4,5,6,7]:[],[10,11]):VTO.concat(AK.map((k,j)=>21+j).filter(i=>vSes(AK[i-21]).length))).map(i=>`<button data-vt="${i}" class="${VT==i?"on":""}">${i>=21?"Plan "+(i-20):VD[i]}</button>`).join("")}</div>${VT>=21&&VT<=28?vDay(AK[VT-21]):VT==0?(isAdv()?aOver():vOver()):VT==8?vRecs():VT==9?vWeek():VT==10?vMatch():VT==11?vGames():vDay(DAYS[VT-1])}</div>`}
 function vBind(m){const q=s=>m.querySelector(s);
  m.querySelectorAll("[data-vt]").forEach(b=>b.onclick=()=>{VT=+b.dataset.vt;VF="Alle";if(VT==9)VWK=null;lss("dart_vt",String(VT));render()});
  m.querySelectorAll("[data-vw]").forEach(b=>b.onclick=()=>{VWK=Math.min(0,(VWK||0)+ +b.dataset.vw);render()});
@@ -2022,9 +2024,9 @@ function hom(S,D){const A=[];S.forEach((p,i)=>{const[x,y]=p,[u,v]=D[i];A.push([x
  return A.map((r,i)=>r[8]/r[i]).concat(1)}
 const ap=(h,x,y)=>{const w=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]};
 function setCal(p){cal=p;HB=hom(p,BP);Hi=hom(BP,p);estFoc()}
-function field(x,y){const r=Math.hypot(x,y);if(r<6.35)return["DB",50];if(r<15.9)return["SB",25];if(r>170)return["0",0];
+function field(x,y){const r=Math.hypot(x,y);if(r<6.35)return["DB",50];if(r<15.9)return["SB",25];if(r>DW.DBO)return["0",0];
  const a=((Math.atan2(x,-y)*180/Math.PI+9)%360+360)%360,n=ORD[Math.floor(a/18)];
- return r<(DW.TRI||99)?["S"+n,n]:r<107?["T"+n,3*n]:r<162?["S"+n,n]:["D"+n,2*n]}
+ return r<(DW.TRI||99)?["S"+n,n]:r<107?["T"+n,3*n]:r<DW.DBI?["S"+n,n]:["D"+n,2*n]}
 function ov(){ovc.width=cv.clientWidth||640;ovc.height=cv.clientHeight||360;const g=ovc.getContext("2d"),W=ovc.width,Ht=ovc.height;
  cal.forEach(p=>{g.fillStyle="#f33";g.beginPath();g.arc(p[0]*W,p[1]*Ht,5,0,7);g.fill()});if(!Hi)return;
  g.strokeStyle="#0f0";g.lineWidth=1.5;
@@ -2557,7 +2559,7 @@ function autoTry(n){setTimeout(()=>{if(!cv.srcObject)return;const fc=()=>"Farbpu
 $("#c8").onclick=()=>{cm("Ich suche die Scheibe …");autoTry(0)};
 $("#c9").onclick=()=>{try{snap()}catch(e){cm("Standbild konnte nicht gespeichert werden: "+(e&&e.message||e))}};
 function snap(){if(!cv.videoWidth)return cm("Kein Kamerabild.");const vw=cv.videoWidth,vh=cv.videoHeight,k=Math.min(1,1600/vw),w=Math.round(vw*k),h=Math.round(vh*k),pn=ref?3:2,
- lines=["Version 101 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
+ lines=["Version 102 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
  const pt=h>w,P=[0,1,2].map(i=>pt?[i*w,0]:[0,i*h]),cw=Math.max(pt?w*pn:w,960),ih=pt?h:h*pn;
  const c=document.createElement("canvas");c.width=cw;let g=c.getContext("2d");g.font="16px Arial";const wl=[];lines.forEach(l=>{let cur="";const mw=t=>{try{const m=g.measureText(t);return m&&m.width>=0?m.width:t.length*8}catch(e){return t.length*8}};l.split(" ").forEach(p=>{const t=cur?cur+" "+p:p;if(cur&&mw(t)>cw-16){wl.push(cur.replace(/ \|$/,""));cur="   "+(p=="|"?"":p)}else cur=t});wl.push(cur)});
  c.height=ih+30+wl.length*24;g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
@@ -2668,7 +2670,7 @@ function addOrRemove(C,f,R0,E){// ist der Fleck ein neuer Pfeil (add) oder ein g
 let ROLE=(()=>{try{return localStorage.getItem("dart_role")||"main"}catch(e){return"main"}})(),PEER=null,CONN=null,CONNS=[],DUOT=null,DUOF=null;
 const MYID=KNR?"K"+KNR:"H";
 const DUO={groups:[],src:{},pulls:{},imgs:{},bad:{},pst:null,lastHb:0,on:false,msg:"",last:null,cnt:{both:0,main:0,side:0}};
-const DW={WF1:1,RAD:1,RADW:3,RADT:6,RADM:.3,BXD:1,STL:1,STLL:3000,STLS:3500,STLC:8000,STLE:2500,STLY:1500,STLP:15000,STLG:2000,STLB:20000,RSD:15,DUP3:1,D3P:15,D3A:80,ADD3:1,A3T:1500,SWAP:1,DUPD:0,XC3:1,XCP:5,XCA:90,XCR:180,XMAX:4500,PGH:1,PGT:2000,PGD:6,PGP:0,PGA:40,F3:1,GAPX:1,GXC:.5,GXA:30,GXN:4,XNR:12,XLOS:0,XLP:4,XLA:40,PAIRF:1,PFX:.5,XPREF:0,ACUT:1,AXO:1,FULLW:1,AXK:.8,ASC:1,ATRA:45,ATRP:4,ANEAR:60,AN2:15,AWK:1.5,APEN:.15,MISSX:1,REPLD:45,PREF:1,TRI:1,TRP:4,TRA:30,REPL:1,AGR:6,W3:0,WAITM:1500,WAITP:1700,MAXP:4500,WAIT2:1000,NEAR:50,PERP:8,SA:4,SP:1.2,GAP:15,FMAX:12,LGAP:12,INC:4,LT:3,RB:30,LGB:12,SAB:4,PAIRT:6500,PULLW:6000,GF:100,XRST:1,CHK:1,CHKD:1.0,CHKU:1,GH:1,GHW:2500,GHR:15,GHC:10,GHT:600000,GH0:0,GHB:1,GHI:1,ROT:1,ROTW:1500,ROTA:12,ROTD:6,ROTN:4,WKD:20,PEG:1,VEND:1,PEGW:4000,PST:1,PSTW:1500,PEGD:2000,P1E:1,XXW:1,XREP:1,PEGL:5000,TRI:97.4,FAST2:1,FAST2G:6,KEEPG:20,KEEPN:25,ST0:1,PRE2:1,MSLOT:1,GHF:1,GHFW:6000,DNOW:1,NZ:1,NZ2:1,XSI:1,WFS:1,WFSD:30,APX2:1,APXR:320,PFK:1,HND:1,HPB:1500,HNDW:3000,WNO:1,WNOD:8,LEER:1,LEERR:175,ORD:1,ORDM:600,ORDD:20,NZB:1,NZBU:60,NZBL:15,NZS:600,NZS2:1200,NZF:800,NZXG:8,NZD:40,SWG:1,EBL:1,RPN:1,RPNG:6000,RPX:1,SPILL:1,XC3R:1,CK1L:1,CK1LN:2,CK1LU:0,SHD:1,SHN:12,SHS0:40,SHS1:260,SHL:15,SHO:260,SHOL:20,SHA0:200,SHA1:900,RPH:1,RPY:1.5,RPHW:1500,PDN:1,DUP1:25,DUP1T:300,PRE:1,W23:0,P1:1,P1W:20000,P1D:25,AGR3:0,WP3:0,AGF:2,AGFD:35,RSV:1,ROTN2:4,ROTL:2500,ROTT:12,EIG:1,EIGD:1.5,EIGG:10,OUTF:1,OUTR:178,PAIRS:1,PPD:25,RPR:2,RPW:1200,RPA:6,RPP:15,CK:1,CKN:1,CKNU:2,CKM:150,CKG:1500,CK1:1,CK1P:700};
+const DW={DBO:170,DBI:161.5,SWP:1,WF2:1,MJO:1,MJOR:171,WF1:1,RAD:1,RADW:3,RADT:6,RADM:.3,BXD:1,STL:1,STLL:3000,STLS:3500,STLC:8000,STLE:2500,STLY:1500,STLP:15000,STLG:2000,STLB:20000,RSD:15,DUP3:1,D3P:15,D3A:80,ADD3:1,A3T:1500,SWAP:1,DUPD:0,XC3:1,XCP:5,XCA:90,XCR:180,XMAX:4500,PGH:1,PGT:2000,PGD:6,PGP:0,PGA:40,F3:1,GAPX:1,GXC:.5,GXA:30,GXN:4,XNR:12,XLOS:0,XLP:4,XLA:40,PAIRF:1,PFX:.5,XPREF:0,ACUT:1,AXO:1,FULLW:1,AXK:.8,ASC:1,ATRA:45,ATRP:4,ANEAR:60,AN2:15,AWK:1.5,APEN:.15,MISSX:1,REPLD:45,PREF:1,TRI:1,TRP:4,TRA:30,REPL:1,AGR:6,W3:0,WAITM:1500,WAITP:1700,MAXP:4500,WAIT2:1000,NEAR:50,PERP:8,SA:4,SP:1.2,GAP:15,FMAX:12,LGAP:12,INC:4,LT:3,RB:30,LGB:12,SAB:4,PAIRT:6500,PULLW:6000,GF:100,XRST:1,CHK:1,CHKD:1.0,CHKU:1,GH:1,GHW:2500,GHR:15,GHC:10,GHT:600000,GH0:0,GHB:1,GHI:1,ROT:1,ROTW:1500,ROTA:12,ROTD:6,ROTN:4,WKD:20,PEG:1,VEND:1,PEGW:4000,PST:1,PSTW:1500,PEGD:2000,P1E:1,XXW:1,XREP:1,PEGL:5000,TRI:97.4,FAST2:1,FAST2G:6,KEEPG:20,KEEPN:25,ST0:1,PRE2:1,MSLOT:1,GHF:1,GHFW:6000,DNOW:1,NZ:1,NZ2:1,XSI:1,WFS:1,WFSD:30,APX2:1,APXR:320,PFK:1,HND:1,HPB:1500,HNDW:3000,WNO:1,WNOD:8,LEER:1,LEERR:175,ORD:1,ORDM:600,ORDD:20,NZB:1,NZBU:60,NZBL:15,NZS:600,NZS2:1200,NZF:800,NZXG:8,NZD:40,SWG:1,EBL:1,RPN:1,RPNG:6000,RPX:1,SPILL:1,XC3R:1,CK1L:1,CK1LN:2,CK1LU:0,SHD:1,SHN:12,SHS0:40,SHS1:260,SHL:15,SHO:260,SHOL:20,SHA0:200,SHA1:900,RPH:1,RPY:1.5,RPHW:1500,PDN:1,DUP1:25,DUP1T:300,PRE:1,W23:0,P1:1,P1W:20000,P1D:25,AGR3:0,WP3:0,AGF:2,AGFD:35,RSV:1,ROTN2:4,ROTL:2500,ROTT:12,EIG:1,EIGD:1.5,EIGG:10,OUTF:1,OUTR:178,PAIRS:1,PPD:25,RPR:2,RPW:1200,RPA:6,RPP:15,CK:1,CKN:1,CKNU:2,CKM:150,CKG:1500,CK1:1,CK1P:700};
 function lsg(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 // PeerJS verwirft JSON-Nachrichten ab etwa 16 KB still – größere (Kamerabilder, Sicherung) gehen in Stücken
 let PTB={};
@@ -2679,7 +2681,7 @@ function remLive(){const now=Date.now();return Object.keys(DUO.src).filter(id=>{
 function ownLive(){return!!(HB&&cv&&cv.srcObject&&MST!="lost"&&MST!="off"&&MST!="search")}// kurz "prüfen"/"Bewegung" zählt weiter als aktiv
 function duoLive(){return remLive().length>0}
 function liveN(){return remLive().length+(ownLive()?1:0)}
-function bdist(x,y){const r=Math.hypot(x,y),rr=[6.35,15.9,DW.TRI||99,107,162,170];let d=Math.min(...rr.map(q=>Math.abs(r-q)));if(r>15.9){const a=((Math.atan2(x,-y)*180/Math.PI+9)%18+18)%18;d=Math.min(d,Math.min(a,18-a)*Math.PI/180*r)}return d}
+function bdist(x,y){const r=Math.hypot(x,y),rr=[6.35,15.9,DW.TRI||99,107,DW.DBI,DW.DBO];let d=Math.min(...rr.map(q=>Math.abs(r-q)));if(r>15.9){const a=((Math.atan2(x,-y)*180/Math.PI+9)%18+18)%18;d=Math.min(d,Math.min(a,18-a)*Math.PI/180*r)}return d}
 // gewichteter Schnittpunkt: entlang der Pfeillinie ist jede Kamera unsicher, quer dazu genau
 function wlsV(L,SA0){const M=[0,0,0,0],r=[0,0];SA0=SA0||DW.SA;for(const v of L){const sa=v.weak?SA0*3:SA0,sp=v.weak?DW.SP*2:DW.SP,d=v.d,ia=1/(sa*sa),ip=1/(sp*sp),
   m=[ia*d[0]*d[0]+ip*d[1]*d[1],(ia-ip)*d[0]*d[1],(ia-ip)*d[0]*d[1],ia*d[1]*d[1]+ip*d[0]*d[0]];for(let i=0;i<4;i++)M[i]+=m[i];r[0]+=m[0]*v.p[0]+m[1]*v.p[1];r[1]+=m[2]*v.p[0]+m[3]*v.p[1]}
@@ -2697,15 +2699,22 @@ function fuse2(a,b){const bull=Math.hypot((a.p[0]+b.p[0])/2,(a.p[1]+b.p[1])/2)<D
 // beliebig viele Kameras: engstes Paar zusammenlegen, weitere Kameras dazunehmen, wenn sie passen; sonst die Kamera, die am besten zu den Linien der anderen passt
 // v55: Sind sich alle meldenden Kameras über das Feld einig und landet nur ihr gemeinsamer Schnittpunkt knapp (DW.EIGD mm) jenseits
 // einer Grenze, gilt das Feld der Kameras (Test 16.11. R1: Kamera 1 und 2 beide T9 bei 99,6/99,5 mm, Schnittpunkt 98,7 -> S9).
-function fuseN(R){const F=agreeFix(R,fuseN0(R));return DW.RAD?radFix(R,F):F}
+function fuseN(R){const F=agreeFix(R,fuseN0(R)),F1=DW.RAD?radFix(R,F):F;return F1!==F?F1:mjoFix(R,F)}
 // v101: Doppelring – liegt der Schnittpunkt höchstens DW.RADW mm am Doppel-Draht (162/170 mm) und haben 3 Kameras sicher gemeldet,
 // zählt der mittlere Abstand der Kamera-Spitzen zur Mitte (nicht, wenn die Kameras mehr als DW.RADT mm auseinanderliegen oder der Mittelwert keine DW.RADM mm vom Draht weg ist). Test 13.12.: Kamera 2+3
 // schneiden sich bei der Doppel-20 regelmäßig 1–2 mm zu weit innen (Single 20 statt Doppel 20), die Kameras einzeln lagen richtig.
 // Ändert sich dadurch das Feld, ist es ein Streitfall: das Kästchen bekommt das orange Fragezeichen (chkT).
-function radFix(R,F){try{if(!F||!F.X||!R)return F;const x=F.X[0],y=F.X[1],r=Math.hypot(x,y);if(!isFinite(r)||Math.min(Math.abs(r-162),Math.abs(r-170))>=DW.RADW)return F;
+// v102: Doppel außen – liegt der Schnittpunkt knapp außerhalb (bis DW.MJOR mm), sahen aber mindestens zwei sichere Kameras einzeln den
+// Pfeil im Doppel, zählt das Doppel (Punkt knapp innen, oranges Fragezeichen). Lukas' Korrekturen: 0 -> Doppel bei 170,0–170,5 mm 10×,
+// fast immer mit dem Muster „eine Kamera 164–166, eine 169,7–169,8, eine 170,7–171,4“. Nicht, wenn die Doppel-Draht-Regel (RAD) den Punkt
+// schon verschoben hat (Simulation R2S: RAD sagte richtig daneben, die Mehrheit hätte es zurückgedreht).
+function mjoFix(R,F){try{if(!DW.MJO||!F||!F.X||!R)return F;const x=F.X[0],y=F.X[1],r=Math.hypot(x,y);if(!(r>DW.DBO&&r<=DW.MJOR))return F;
+ const Q=R.filter(q=>q&&q.V&&q.V.p&&q.id!="T"&&!q.V.x&&!q.V.inv&&!q.V.weak),n=Q.filter(q=>{const c=field(q.V.p[0],q.V.p[1])[0];return c[0]=="D"&&c!="DB"}).length;
+ if(n<2)return F;const rn=DW.DBO-.1,X=[x*rn/r,y*rn/r];return Object.assign({},F,{X,how:F.how+" · Abstand zur Mitte aus "+Q.length+" Kameras ("+field(X[0],X[1])[0]+" statt 0: "+n+" Kameras sahen das Doppel)"})}catch(e){return F}}
+function radFix(R,F){try{if(!F||!F.X||!R)return F;const x=F.X[0],y=F.X[1],r=Math.hypot(x,y);if(!isFinite(r)||Math.min(Math.abs(r-DW.DBI),Math.abs(r-DW.DBO))>=DW.RADW)return F;
  const Q=R.filter(q=>q&&q.V&&q.V.p&&q.id!="T"&&!q.V.x&&!q.V.inv&&!q.V.weak);if(Q.length<3)return F;
  const rs=Q.map(q=>Math.hypot(q.V.p[0],q.V.p[1])).sort((a,b)=>a-b);if(rs[rs.length-1]-rs[0]>DW.RADT)return F;
- const rn=rs.reduce((a,b)=>a+b,0)/rs.length;if(!isFinite(rn)||Math.abs(rn-r)<.01||Math.min(Math.abs(rn-162),Math.abs(rn-170))<DW.RADM)return F;const X=[x*rn/r,y*rn/r],f0=field(x,y)[0],f1=field(X[0],X[1])[0];
+ const rn=rs.reduce((a,b)=>a+b,0)/rs.length;if(!isFinite(rn)||Math.abs(rn-r)<.01||Math.min(Math.abs(rn-DW.DBI),Math.abs(rn-DW.DBO))<DW.RADM)return F;const X=[x*rn/r,y*rn/r],f0=field(x,y)[0],f1=field(X[0],X[1])[0];
  return Object.assign({},F,{X,how:F.how+(f0!=f1?" · Abstand zur Mitte aus "+Q.length+" Kameras ("+f1+" statt "+f0+")":"")})}catch(e){return F}}
 function agreeFix(R,F){if(!DW.EIG||!R||R.length<2||!F||!F.X)return F;const X=F.X;if(!isFinite(X[0])||!isFinite(X[1]))return F;
  if(R.some(r=>!r.V||r.V.weak))return F;const s=R.map(r=>field(r.V.p[0],r.V.p[1])[0]);if(s[0]=="0"||s[0]=="DB"||s[0]=="SB"||s.some(c=>c!=s[0]))return F;
@@ -3061,13 +3070,21 @@ function nzHoldG(G){try{if(liveN()<2)return false;const P=G.R.filter(r=>r&&r.V&&
  if(!why)return false;G.nz=1;if(DUO.groups.indexOf(G)<0)DUO.groups.push(G);
  const F=fuseN(G.R);LOG.push(hm()+" Fund von "+G.R.map(r=>srcName(r.id)).join("+")+": "+(F&&F.X?cshort(field(F.X[0],F.X[1])[0])+" ":"")+why+" – zurückgehalten, zählt nur, wenn beim Ziehen noch ein Pfeil fehlt");return true}catch(e){return false}}
 function nzDrop(G){if(TURN.length>=3||TURN.some(t=>t.end)){const i=DUO.groups.indexOf(G);if(i>=0)DUO.groups.splice(i,1);LOG.push(hm()+" zurückgehaltener Fund von "+G.R.map(r=>srcName(r.id)).join("+")+" – die Aufnahme hat ihre Pfeile, nicht gezählt")}}
+// v102: Einzelkamera-Tausch – zwei Kameras sahen zur selben Bildzeit je allein etwas anderes. Gezählt war die schwache oder
+// „daneben“-Meldung der einen, die andere sah klar einen Treffer auf der Scheibe -> der Treffer gilt (td79 15:08:03: Kamera 2 schwach
+// „daneben“ bei 206 mm gezählt, Kamera 1 sah S19 – Lukas korrigierte auf S19).
+function swp1(G,T,k){try{const me=G.R[0],V=me.V;if(!T||T.r!=null||T.man||TURN.some(t=>t.end)||V.weak||!V.p||field(V.p[0],V.p[1])[0]=="0")return false;
+ const TR=(T.R||[]).filter(r=>r&&r.V&&r.V.p&&!r.V.x&&!r.V.inv);if(!TR.length||new Set(TR.map(r=>r.id)).size!=1||TR[0].id==me.id||TR[0].id=="T")return false;
+ const tw=TR.every(r=>r.V.weak);if(!(tw||T.c=="0"))return false;
+ const i=DUO.groups.indexOf(G);if(i>=0)DUO.groups.splice(i,1);const c0=T.c;T.R=G.R.slice();refit(T);
+ LOG.push(hm()+" "+srcName(me.id)+" allein: "+cshort(field(V.p[0],V.p[1])[0])+" ist derselbe Wurf wie Pfeil "+(k+1)+" ("+cshort(c0)+" nur von "+srcName(TR[0].id)+(tw?", schwach":"")+") – klar auf der Scheibe gesehen: Pfeil "+(k+1)+" ersetzt");return true}catch(e){return false}}
 function nzHold(G,now){try{if(!DW.NZ||!G||G.R.length!=1)return false;const me=G.R[0],V=me.V;if(!V||me.id=="T"||V.x||V.inv||V.pg||!V.p)return false;
  if(G.nz){if(TURN.length>=3||TURN.some(t=>t.end)){const i=DUO.groups.indexOf(G);if(i>=0)DUO.groups.splice(i,1);LOG.push(hm()+" zurückgehaltene Meldung von "+srcName(me.id)+" – die Aufnahme hat ihre Pfeile, nicht gezählt")}return true}
  if(!(V.tfh>0)||liveN()<2)return false;let why="";
  // (a) alle Meldungen der anderen Kameras im Pfeil passen zeitlich (keiner aus einem anderen Wurf), mindestens eine zur selben Bildzeit
  const same=R=>{const O=R.filter(o=>o&&o.V&&o.id!=me.id&&o.id!="T"&&!o.V.x&&!o.V.inv&&o.V.tfh>0);return O.some(o=>Math.abs(o.V.tfh-V.tfh)<=DW.NZS)&&O.every(o=>Math.abs(o.V.tfh-V.tfh)<=DW.NZS2)&&!R.some(o=>o&&o.V&&o.id==me.id&&!o.V.x&&!o.V.inv)};
  const k=TURN.findIndex(t=>t.r==null&&!t.man&&t.R&&same(t.R));
- if(k>=0){const T=TURN[k];why="derselbe Wurf wie Pfeil "+(k+1)+(T.c?" ("+cshort(T.c)+")":"")+" – den sahen die anderen Kameras zur selben Zeit"}
+ if(k>=0&&DW.SWP&&swp1(G,TURN[k],k))return true;if(k>=0){const T=TURN[k];why="derselbe Wurf wie Pfeil "+(k+1)+(T.c?" ("+cshort(T.c)+")":"")+" – den sahen die anderen Kameras zur selben Zeit"}
  else{const H=DUO.groups.find(H=>H!==G&&!H.nz&&H.R.length>=2&&same(H.R));if(H)why="derselbe Wurf wie der wartende Fund von "+H.R.filter(r=>!r.V.x&&!r.V.inv).map(r=>srcName(r.id)).join("+")+" – den sahen die anderen Kameras zur selben Zeit"}
  // (b) gemessen ab dem frühesten Bild dieses Pfeils (irgendeine Kamera): hatte diese Kamera den vorigen Pfeil erst spät gesehen, ist der
  // Abstand ihrer eigenen Meldungen kein Maß (Simulation: Kamera 3 sah Pfeil 2 spät, ihr echter Pfeil 3 kam 0,5 s danach)
@@ -3099,7 +3116,7 @@ function ghSkip(G){try{if(!DW.GH||!G||G.R.length!=1)return false;const r=G.R[0],
  if(!why&&DW.GH0&&field(v.p[0],v.p[1])[0]=="0"){why="nur diese Kamera sieht „daneben“ – fehlt am Ende ein Pfeil, trägt das Ziehen „Daneben“ ein";kind="null"}
  if(!why&&DW.SHD){const w=shdWhy(r,v,!!G.ckd);if(w){why=w;kind="schatten"}}
  if(!why&&DW.WNO&&v.weak&&!v.inv){const lv=TURN.filter(t=>t.r==null&&!t.pre),la=lv[lv.length-1],k=TURN.findIndex(t=>t!==la&&t.r==null&&!t.man&&t.R&&t.R.some(q=>q!==r&&q.id==r.id&&q.V&&q.V.p&&!q.V.x&&!q.V.inv&&Math.hypot(q.V.p[0]-v.p[0],q.V.p[1]-v.p[1])<=DW.WNOD));if(k>=0){why="schwach und genau bei Pfeil "+(k+1)+(TURN[k].c?" ("+cshort(TURN[k].c)+")":"")+", den diese Kamera schon gemeldet hat – wohl dieser Pfeil angestoßen (Abpraller) oder berührt";kind="bewegt"}}
- if(!why&&DW.WFS&&G.ckd&&v.weak&&!v.inv&&liveN()>=3&&Math.hypot(v.p[0],v.p[1])<=DW.LEERR&&!TURN.some(t=>t.r==null&&isFinite(t.x)&&isFinite(t.y)&&Math.hypot(t.x-v.p[0],t.y-v.p[1])<DW.WFSD)&&(freeView(r.id,v.p)||(DW.WF1&&freeView1(r.id,v.p)))){why="schwach – "+(freeView(r.id,v.p)?"die anderen Kameras sehen":"eine andere Kamera sieht")+" frei dorthin, haben danach geprüft und nichts gefunden";kind="frei"}
+ if(!why&&DW.WFS&&G.ckd&&(v.weak||(DW.WF2&&freeView(r.id,v.p)))&&!v.inv&&liveN()>=3&&Math.hypot(v.p[0],v.p[1])<=DW.LEERR&&!TURN.some(t=>t.r==null&&isFinite(t.x)&&isFinite(t.y)&&Math.hypot(t.x-v.p[0],t.y-v.p[1])<DW.WFSD)&&(freeView(r.id,v.p)||(DW.WF1&&freeView1(r.id,v.p)))){why=(v.weak?"schwach":"nur diese Kamera")+" – "+(freeView(r.id,v.p)?"die anderen Kameras sehen":"eine andere Kamera sieht")+" frei dorthin, haben danach geprüft und nichts gefunden"+(v.weak?"":" (wohl Abpraller)");kind="frei"}
  if(!why&&DW.LEER&&G.ckd&&liveN()>=3&&!v.inv&&Math.hypot(v.p[0],v.p[1])<=DW.LEERR&&!TURN.some(t=>t.r==null&&!t.pre)&&!DUO.groups.some(H=>H!==G&&H.R.some(q=>q.V&&!q.V.x&&!q.V.inv))){why="auf der leeren Scheibe – die anderen Kameras haben danach geprüft und sehen dort nichts";kind="leer"}
  if(!why)return false;const i=DUO.groups.indexOf(G);if(i>=0)DUO.groups.splice(i,1);if(kind=="früh"||kind=="stelle")ghNote(r.id,v.p,kind);const gs=DW.GHF&&(kind=="früh"||kind=="stelle")&&ghSend(r.id,v.p);
  if(kind=="null"||kind=="unsicher")DUO.z0={seq:PULLSEQ,n:(DUO.z0&&DUO.z0.seq===PULLSEQ?DUO.z0.n:0)+1};
@@ -3201,7 +3218,7 @@ function duoStart(){DUO.on=true;lss("dart_duo","1");if(PEER){duoUI();return}
  if(ROLE=="main"&&DW.GF&&!DUOF)DUOF=setInterval(()=>{try{if(DUO.on&&DUO.groups.length)grpTick()}catch(e){}},DW.GF);
  if(!DUOT)DUOT=setInterval(()=>{const h=hello();h.t="hb";duoSend(h);duoTick();duoUI();bkTick();if(ROLE=="main"&&duoLive()&&document.visibilityState!="hidden")keepAwake()},1000)}
 // Wächter: Verbindung nach Standby, Netzproblem oder Neustart des Tablets von selbst wieder aufbauen
-function duoWatch(){if(LOG.length>3000){const k=LOG.length-2500;LOG.splice(0,k);LSENT=Math.max(0,LSENT-k)}if(!DUO.on)return;const now=Date.now();
+function duoWatch(){if(LOG.length>6000){const k=LOG.length-5000;LOG.splice(0,k);LSENT=Math.max(0,LSENT-k)}if(!DUO.on)return;const now=Date.now();
  if(ROLE=="side"&&FW.bkup&&CONN&&CONN.open&&LOG.length>LSENT){try{duoSend({t:"lg",id:MYID,l:LOG.slice(LSENT,LSENT+150),z:ringZahl()});LSENT=Math.min(LOG.length,LSENT+150)}catch(e){}}
  if(!PEER||PEER.destroyed){if(window.Peer&&now-(DUO.wAt||0)>6000){DUO.wAt=now;PEER=null;if(ROLE!="main")CONN=null;LOG.push(hm()+" Verbindung wird neu aufgebaut");duoStart()}return}
  if(PEER.disconnected){try{PEER.reconnect()}catch(e){}return}
@@ -3214,14 +3231,14 @@ try{document.addEventListener("visibilitychange",()=>{if(document.visibilityStat
 // "Alle Daten löschen" merkt sich den Zeitpunkt (z); ältere Einheiten kommen dann nicht zurück.
 // Große Daten werden in Stücken geschickt (eine Nachricht darf nicht zu groß sein).
 const BKC=3000;let BKIN={},BKSIG="",BKT=0;
-function bkMine(){if(ROLE=="main"){const p={};for(const k in ST.p){const d=ST.p[k].db||{};p[k]={name:ST.p[k].name,h:ST.p[k].hid?1:0,s:d.sessions||[],n:d.notes||{},z:d.z||0,m:d.ms||[],x:d.mx||[],w:d.wp||null}}return{p,t:ST.tours||{}}}
+function bkMine(){if(ROLE=="main"){const p={};for(const k in ST.p){const d=ST.p[k].db||{};p[k]={name:ST.p[k].name,h:ST.p[k].hid?1:0,a:ST.p[k].adv?1:0,s:d.sessions||[],n:d.notes||{},z:d.z||0,m:d.ms||[],x:d.mx||[],w:d.wp||null}}return{p,t:ST.tours||{}}}
  try{const o=JSON.parse(lsg("dart_bk","")||"null");if(o&&o.p)return o}catch(e){}return{p:{}}}
 function bkCount(B){let n=0;for(const k in B.p)n+=(B.p[k].s||[]).length;return n}
 function bkMerge(dst,src,srcWins){let ch=false;for(const k in src.p||{}){const a=src.p[k];if(!a||!Array.isArray(a.s))continue;let b=dst.p[k];if(!b){b=dst.p[k]={name:a.name||k,s:[],n:{},z:0};ch=true}
  const za=a.z||0,zb=b.z||0;
  if(za>zb){b.z=za;b.n=Object.assign({},a.n||{});ch=true}
  else if(za==zb){const nn=srcWins?Object.assign({},b.n||{},a.n||{}):Object.assign({},a.n||{},b.n||{});if(JSON.stringify(nn)!=JSON.stringify(b.n||{})){b.n=nn;ch=true}}
- if(srcWins&&a.name&&a.name!=b.name){b.name=a.name;ch=true}if(a.h!=null&&(srcWins||b.h==null)&&a.h!==b.h){b.h=a.h;ch=true}
+ if(srcWins&&a.name&&a.name!=b.name){b.name=a.name;ch=true}if(a.h!=null&&(srcWins||b.h==null)&&a.h!==b.h){b.h=a.h;ch=true}if(a.a!=null&&(srcWins||b.a==null)&&a.a!==b.a){b.a=a.a;ch=true}
  const M=new Map((b.s||[]).map(r=>[r.id,r]));
  a.s.forEach(r=>{if(!r||!r.id)return;const o=M.get(r.id);if(!o){M.set(r.id,r);ch=true}else if(srcWins&&(o.note||"")!=(r.note||"")){M.set(r.id,r);ch=true}else if(!srcWins&&!o.note&&r.note){M.set(r.id,Object.assign({},o,{note:r.note}));ch=true}});
  const z=b.z||0,L=[...M.values()].filter(r=>r.id>z).sort((x,y)=>y.id-x.id);if(L.length!=(b.s||[]).length)ch=true;b.s=L;
@@ -3229,11 +3246,11 @@ function bkMerge(dst,src,srcWins){let ch=false;for(const k in src.p||{}){const a
  const MM=new Map((b.m||[]).map(r=>[r.id,r]));(a.m||[]).forEach(r=>{if(r&&r.id&&!MM.has(r.id)){MM.set(r.id,r);ch=true}});const L2=[...MM.values()].filter(r=>r.id>z&&!X.has(r.id)).sort((x,y)=>y.id-x.id);if(L2.length!=(b.m||[]).length)ch=true;b.m=L2;if(a.w&&typeof a.w=="object"&&(srcWins||!b.w)&&JSON.stringify(a.w)!=JSON.stringify(b.w||null)){b.w=a.w;ch=true}}
  if(src.t){dst.t=dst.t||{};for(const id in src.t){const a=src.t[id],b=dst.t[id];if(a&&a.upd&&(!b||a.upd>(b.upd||0))){dst.t[id]=a;ch=true}}}
  return ch}
-function bkApplyMain(B){for(const k in B.p){const a=B.p[k];if(!ST.p[k])ST.p[k]={name:a.name,db:{sessions:[]}};const d=ST.p[k].db;ST.p[k].name=a.name||ST.p[k].name;if(a.h===1)ST.p[k].hid=1;d.sessions=a.s;d.notes=a.n;d.z=a.z||0;d.ms=a.m||d.ms||[];d.mx=a.x||d.mx||[];if(a.w&&typeof a.w=="object")d.wp=a.w}
+function bkApplyMain(B){for(const k in B.p){const a=B.p[k];if(!ST.p[k])ST.p[k]={name:a.name,db:{sessions:[]}};const d=ST.p[k].db;ST.p[k].name=a.name||ST.p[k].name;if(a.h===1)ST.p[k].hid=1;if(a.a===1)ST.p[k].adv=1;d.sessions=a.s;d.notes=a.n;d.z=a.z||0;d.ms=a.m||d.ms||[];d.mx=a.x||d.mx||[];if(a.w&&typeof a.w=="object")d.wp=a.w}
  if(B.t)ST.tours=B.t;if(ST.p[ST.cur]&&ST.p[ST.cur].hid){const v=ST.p.pa&&!ST.p.pa.hid?"pa":Object.keys(ST.p).find(k=>!ST.p[k].hid);if(v)ST.cur=v}DB=ST.p[ST.cur].db;DB.cam=ST.cam;save();try{mMig()}catch(e){}}
 function bkSend(c,o){try{if(!c||!c.open)return;const s=JSON.stringify(o),k=Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=Math.max(1,Math.ceil(s.length/BKC));
  for(let i=0;i<n;i++)csend(c,{t:"bkC",id:MYID,k,i,n,d:s.slice(i*BKC,(i+1)*BKC)})}catch(e){}}
-function bkSig(){let s="";for(const k in ST.p){const d=ST.p[k].db||{},S=d.sessions||[];s+=k+":"+ST.p[k].name+":"+(d.z||0)+":"+S.length+":"+(S[0]?S[0].id:0)+":"+S.map(r=>r.note||"").join("¦")+":"+JSON.stringify(d.notes||{})+":"+(d.ms||[]).length+":"+(d.mx||[]).length+":"+JSON.stringify(d.wp||null)+"|"}const TT=Object.values(ST.tours||{});return s+"T"+TT.length+":"+TT.reduce((m,t)=>Math.max(m,t.upd||0),0)}
+function bkSig(){let s="";for(const k in ST.p){const d=ST.p[k].db||{},S=d.sessions||[];s+=k+":"+ST.p[k].name+":"+(ST.p[k].adv?"a":"")+(d.z||0)+":"+S.length+":"+(S[0]?S[0].id:0)+":"+S.map(r=>r.note||"").join("¦")+":"+JSON.stringify(d.notes||{})+":"+(d.ms||[]).length+":"+(d.mx||[]).length+":"+JSON.stringify(d.wp||null)+"|"}const TT=Object.values(ST.tours||{});return s+"T"+TT.length+":"+TT.reduce((m,t)=>Math.max(m,t.upd||0),0)}
 function bkTick(){if(ROLE!="main"||++BKT%3)return;const L=CONNS.filter(c=>c.open&&c.__bk);if(!L.length)return;const g=bkSig();if(g==BKSIG)return;BKSIG=g;const o=bkMine();L.forEach(c=>bkSend(c,o))}
 function bkRecv(m,conn){
  if(m.t=="bkA"){if(ROLE=="main"){lss("dart_bkat",JSON.stringify({at:Date.now(),n:m.n|0,id:String(m.id||""),ok:m.ok!==0}));bkUI()}return}
@@ -3356,7 +3373,7 @@ function keepScan(){const W=DUO.kw;if(!W||!W.length)return;const now=Date.now();
 function tdSave(){clearTimeout(DUO.tdT);const T=DUO.td;DUO.td=null;if(!T)return;let nb=0;
  // Kameras, die nicht geantwortet haben (z. B. Pi abgestürzt): aus der laufenden Sicherung auf dem Tablet
  for(const id in (DUO.cbk||{}))if(!T.cams[id]){const b=DUO.cbk[id];if(!b.log.length&&!b.rec.length)continue;nb++;T.cams[id]={id,log:b.log.slice(),rec:b.rec.slice(),zahl:b.z,aw:800,w:1280,h:720,st:"Sicherung",cal:b.rec.length?b.rec[b.rec.length-1].cal:null,turn:[],backup:1}}for(const id in T.cams){const L=DUO.keep&&DUO.keep[id];if(L&&L.length)T.cams[id].keep=L.slice()}const k=Object.keys(T.cams).length;if(!k){cm("Keine Testdaten angekommen. Sind die Kameras verbunden?");return}
- try{const o={app:"dart-testdaten",v:101,at:new Date().toISOString(),log:LOG.slice(-2500),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),cams:T.cams},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
+ try{const o={app:"dart-testdaten",v:102,at:new Date().toISOString(),log:LOG.slice(-5000),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),cams:T.cams},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
   a.href=URL.createObjectURL(bl);a.download="dart-testdaten-"+[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,"0")).join("")+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   cm("Testdaten von "+k+" Kamera"+(k==1?"":"s")+" gespeichert, mit "+PFL.length+" Pfeilen der Sitzung (davon "+PFL.filter(t=>t.man).length+" von Hand korrigiert)"+(nb?" ("+nb+" davon aus der Sicherung auf dem Tablet, weil die Kamera nicht geantwortet hat)":"")+" (Ordner „Downloads“). Die Datei kannst du im Chat hochladen.")}catch(e){cm("Testdaten konnten nicht gespeichert werden: "+(e&&e.message||e))}}
 function duoImgClick(e){const el=e.target&&e.target.closest?e.target.closest("img[data-src]"):null;if(!el)return;const r=el.getBoundingClientRect(),id=el.dataset.src,s=DUO.src[id];
