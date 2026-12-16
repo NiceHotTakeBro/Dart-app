@@ -15,13 +15,21 @@
 import base64, collections, glob, http.server, json, os, re, shutil, struct, subprocess, sys, threading, time
 import cv2, numpy as np
 
-VERSION = "0.12"
+VERSION = "0.13"
 STARTNR = int(time.time() * 1000)                       # daran erkennt die Brücke, dass dieses Programm neu gestartet wurde
 PORT = int(os.environ.get("DART_PORT", "8771"))
 HOME = os.path.expanduser("~")
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.environ.get("DART_DATEN", os.path.join(HOME, ".dart"))
 FAKE = os.environ.get("DART_FAKE", "")
+# 0.13: Belichtung (Lukas 16.12., Punkt 4 der Liste): Knopf „Belichtung: Automatik / Fest“ in der App (ab App 108). Kurztest 16.12.:
+#       Automatik + Bremse (exposure_dynamic_framerate=1) 15 Bilder/s, ohne Bremse 20, fest 30 ms 23 – dafür dunkler, nichts überstrahlt.
+#       „fest“: je Kamera Weißabgleich auf den Wert festhalten, der dem der Automatik am nächsten kommt; Belichtung 30 / 25 / 20 ms
+#       probieren, bis in der Bildmitte höchstens 1 % überstrahlt ist (nie dunkler als 20 ms); Bremse aus. Danach den Rechenkern neu
+#       starten (frische Vergleichsbilder mit der neuen Helligkeit). Je Kamera gemerkt in ~/.dart/belichtung.json und nach jedem
+#       Öffnen der Kamera wieder gesetzt.
+#       „auto“ = Auslieferungszustand (auto_exposure 3, Bremse an, Weißabgleich automatisch). Ohne belichtung.json ändert sich nichts.
+#       Herzschlag ans Tablet trägt bel (Modus, ms) und fps; Testdaten (imgF) auch.
 # 0.12: feste Kamera-Nummern (Lukas 15.12. abends: Kabel an der oberen Kamera war herausgerutscht – der Pi sah nur 2 Kameras und
 #       nummerierte sie einfach neu: die untere linke hieß plötzlich „Kamera 1“ und bekam die Einstellungen der oberen (kern1.json)).
 #       Jetzt merkt sich das Programm in ~/.dart/kameras.json, welche USB-Buchse welche Kamera ist. Fehlt eine, behalten die anderen
@@ -40,6 +48,44 @@ TEST_INVERZ = float(os.environ.get("DART_TEST_INVERZ", "0") or 0)   # Test: Anna
 
 LOG = []
 LOCK = threading.Lock()
+
+# 0.13: Belichtung
+BELF = os.path.join(DATEN, "belichtung.json")
+V4L2 = os.environ.get("DART_V4L2") or shutil.which("v4l2-ctl") or ""
+BEL_EXP = [300, 250, 200]                                # Belichtungszeiten zum Probieren (Einheit 100 µs: 300 = 30 ms) – nie dunkler als 20 ms
+BEL_WB = [3500, 4000, 4600, 5200, 5800, 6500]            # Weißabgleich-Werte (Kelvin) zum Vergleichen mit der Automatik
+BEL_SAT = 0.01                                           # höchstens so viel der Bildmitte darf überstrahlt sein
+BEL_WARTE = float(os.environ.get("DART_BEL_WARTE", "0.5"))   # so lange nach einer Änderung warten, bis das Bild sie zeigt (s)
+
+def bel_laden():
+    """{"kam": {"1": {"m": "fest", "exp": 300, "wb": 4600}, "2": {"m": "auto"}, …}} – Kamera ohne Eintrag: nie umgestellt (Auslieferung)."""
+    try:
+        b = json.load(open(BELF))
+        if isinstance(b.get("kam"), dict):
+            b["kam"] = {k: v for k, v in b["kam"].items() if isinstance(v, dict) and v.get("m") in ("auto", "fest")}
+            return b
+    except Exception:
+        pass
+    return {"kam": {}}
+
+BEL = bel_laden()
+
+def bel_speichern():
+    try:
+        os.makedirs(DATEN, exist_ok=True)
+        tmp = BELF + ".neu"
+        json.dump(BEL, open(tmp, "w"))
+        os.replace(tmp, BELF)
+    except Exception as e:
+        log("Belichtung speichern: %s" % e)
+
+def bild_werte(f):
+    """Mitte des Bildes (dort ist die Scheibe): Anteil überstrahlt (hellster Farbwert >= 250), Helligkeit, Farbverhältnis R/G und B/G."""
+    h, w = f.shape[:2]
+    g = f[int(h * .08):int(h * .92), int(w * .18):int(w * .82)]
+    mx = g.max(axis=2)
+    b, gr, r = [float(np.mean(g[:, :, i])) + 1 for i in range(3)]
+    return {"sat": float(np.count_nonzero(mx >= 250)) / mx.size, "hell": float(np.mean(mx)), "rg": r / gr, "bg": b / gr}
 
 def hm():
     return time.strftime("%H:%M:%S")
@@ -253,6 +299,8 @@ class Kamera(threading.Thread):
             self.offen += 1
             self.status, self.info, self.fehler = "start", info, 0
             log("Kamera %d geöffnet: %s" % (self.nr, info))
+            if BEL["kam"].get(str(self.nr)):
+                threading.Thread(target=self.bel_beim_oeffnen, daemon=True).start()
             n, t0, letzt = 0, time.monotonic(), 0.0
             try:
                 while True:
@@ -297,6 +345,8 @@ class Kamera(threading.Thread):
             self.status, self.info = "fehlt", "keine Testbilder"
             return
         self.info, t0 = "Testbilder (%d)" % len(bilder), time.monotonic()
+        if BEL["kam"].get(str(self.nr)) and os.environ.get("DART_V4L2"):   # Test: gemerkte Belichtung wie nach dem Öffnen setzen
+            threading.Thread(target=self.bel_beim_oeffnen, daemon=True).start()
         dauer, erst = float(os.environ.get("DART_FAKE_T", "1")), float(os.environ.get("DART_FAKE_T0", "0"))
         bilder = [cv2.resize(b, (1280, 720)) for b in bilder]
         while True:
@@ -313,6 +363,104 @@ class Kamera(threading.Thread):
                 self.bewegung(f, jetzt)
             self.liefern(f)
             time.sleep(0.05)
+
+    def v4l2(self, *ctrl):
+        """Kamera-Einstellungen setzen (v4l2-ctl), der Reihe nach. Rückgabe: Fehlertext oder ""."""
+        if not V4L2:
+            return "v4l2-ctl fehlt (im Pi-Fenster: sudo apt install -y v4l-utils)"
+        dev = os.path.realpath(self.pfad) if self.pfad else ""
+        for c in ctrl:
+            try:
+                r = subprocess.run([V4L2, "-d", dev, "-c", c], capture_output=True, text=True, timeout=5)
+                if r.returncode != 0:
+                    return "%s: %s" % (c, (r.stderr or r.stdout or "Fehler").strip()[:120])
+            except Exception as e:
+                return "%s: %s" % (c, e)
+        return ""
+
+    def bild_nach(self, t, maxw=3.0):
+        """Ein Bild, das mindestens BEL_WARTE s nach dem Zeitpunkt t aufgenommen wurde (die Kamera braucht ein paar Bilder)."""
+        ende = time.monotonic() + maxw
+        while time.monotonic() < ende:
+            with self.lock:
+                if self.bild is not None and self.zeit >= t + BEL_WARTE:
+                    return self.bild.copy()
+            time.sleep(0.05)
+        return None
+
+    def bel_info(self):
+        k = BEL["kam"].get(str(self.nr)) or {}
+        fest = k.get("m") == "fest" and k.get("exp")
+        return {"m": "fest" if fest else "auto", "ms": k["exp"] / 10.0 if fest else None, "wb": k.get("wb") if fest else None,
+                "busy": 1 if getattr(self, "bel_busy", 0) else 0}
+
+    def bel_auto(self):
+        return self.v4l2("auto_exposure=3", "exposure_dynamic_framerate=1", "white_balance_automatic=1")
+
+    def bel_fest_setzen(self, exp, wb):
+        e = self.v4l2("exposure_dynamic_framerate=0", "auto_exposure=1", "exposure_time_absolute=%d" % exp)
+        if not e and wb:
+            e = self.v4l2("white_balance_automatic=0", "white_balance_temperature=%d" % wb)
+        return e
+
+    def bel_messen(self):
+        """„fest“: Weißabgleich und Belichtung suchen und setzen. Rückgabe (exp, wb, werte, fehler, vorher)."""
+        t0 = time.monotonic()
+        f = self.bild_nach(t0 - BEL_WARTE, 2.0)
+        if f is None:
+            return None, None, None, "Kamera liefert kein Bild", None
+        vorher = bild_werte(f)
+        # Weißabgleich: den Wert nehmen, dessen Farben denen der Automatik am nächsten kommen
+        wb, best = None, 1e9
+        if not self.v4l2("white_balance_automatic=0"):
+            for k in BEL_WB:
+                t = time.monotonic()
+                if self.v4l2("white_balance_temperature=%d" % k):
+                    break
+                g = self.bild_nach(t)
+                if g is None:
+                    continue
+                w = bild_werte(g)
+                d = abs(np.log(w["rg"] / vorher["rg"])) + abs(np.log(w["bg"] / vorher["bg"]))
+                if d < best:
+                    wb, best = k, d
+            if wb is None:
+                self.v4l2("white_balance_automatic=1")
+            else:
+                self.v4l2("white_balance_temperature=%d" % wb)
+        # Belichtung: von 30 ms abwärts, bis höchstens BEL_SAT überstrahlt ist
+        e = self.v4l2("exposure_dynamic_framerate=0", "auto_exposure=1")
+        if e:
+            return None, wb, None, e, vorher
+        wahl, werte = None, None
+        for x in BEL_EXP:
+            t = time.monotonic()
+            e = self.v4l2("exposure_time_absolute=%d" % x)
+            if e:
+                return None, wb, None, e, vorher
+            g = self.bild_nach(t)
+            if g is None:
+                continue
+            werte = bild_werte(g)
+            wahl = x
+            if werte["sat"] <= BEL_SAT:
+                break
+        if wahl is None:
+            return None, wb, None, "keine Bilder während der Messung", vorher
+        e = self.v4l2("exposure_time_absolute=%d" % wahl)
+        return wahl, wb, werte, e, vorher
+
+    def bel_beim_oeffnen(self):
+        """Nach dem Öffnen der Kamera: gemerkte Belichtung wieder setzen (ohne belichtung.json: nichts tun)."""
+        if FAKE and not os.environ.get("DART_V4L2"):
+            return
+        k = BEL["kam"].get(str(self.nr)) or {}
+        if k.get("m") == "auto":
+            e = self.bel_auto()
+            log("Kamera %d: Belichtung Automatik gesetzt%s" % (self.nr, (" – " + e) if e else ""))
+        elif k.get("m") == "fest" and k.get("exp"):
+            e = self.bel_fest_setzen(k["exp"], k.get("wb"))
+            log("Kamera %d: Belichtung fest gesetzt (%.0f ms%s)%s" % (self.nr, k["exp"] / 10.0, (", Weißabgleich %d K" % k["wb"]) if k.get("wb") else "", (" – " + e) if e else ""))
 
     def aktuell(self, max_alter=3.0):
         with self.lock:
@@ -481,6 +629,7 @@ class Kern:
             self.ms = m.get("ms", self.ms)
             if k.status != "ok":
                 m["st"], m["cal"] = "off", False
+            m["bel"], m["fps"] = k.bel_info(), round(k.fps, 1)
         elif t == "img" and isinstance(m.get("data"), str) and m["data"].startswith("@"):
             g = vorschau(k)
             if g is None:
@@ -500,6 +649,7 @@ class Kern:
                     r["img"] = self.recimg.get(int(r["img"][1:] or 0), "")
             m["rec"] = [r for r in (m.get("rec") or []) if r.get("img")]
             m["neu"], m["kamera"] = VERSION, k.info
+            m["bel"], m["fps"] = k.bel_info(), round(k.fps, 1)
             with LOCK:
                 m["pilog"] = LOG[-150:]                    # Protokoll dieses Programms (Brücke, Kameras, Rechenkerne)
         Z.sende(k.nr, m)
@@ -579,7 +729,49 @@ class Zentrale:
 
     def hallo(self, k, art="hb"):
         return {"t": art, "id": k.id, "role": "side", "cal": False, "st": "off" if k.status != "ok" else "search",
-                "zahl": self.zahlen[k.nr - 1], "neu": VERSION}
+                "zahl": self.zahlen[k.nr - 1], "neu": VERSION, "bel": k.bel_info(), "fps": round(k.fps, 1)}
+
+    def bel_umstellen(self, k, modus):
+        """Belichtung einer Kamera umstellen (eigener Faden; die Kamera liest dabei weiter Bilder)."""
+        if getattr(k, "bel_busy", 0):
+            return
+        k.bel_busy = 1
+        def lauf():
+            try:
+                t0 = time.monotonic()
+                if FAKE and not os.environ.get("DART_V4L2"):
+                    exp, wb, werte, e, vorher = (300 if modus == "fest" else None), None, None, "", None
+                elif modus == "auto":
+                    exp, wb, werte, vorher = None, None, None, None
+                    e = k.bel_auto()
+                else:
+                    exp, wb, werte, e, vorher = k.bel_messen()
+                    if e:
+                        k.bel_auto()                       # halb umgestellt? lieber zurück auf den Auslieferungszustand
+                if not e:
+                    BEL["kam"][str(k.nr)] = {"m": "fest", "exp": exp, "wb": wb} if modus == "fest" else {"m": "auto"}
+                    bel_speichern()
+                txt = ("Automatik" if modus == "auto" else "fest %.0f ms%s" % (exp / 10.0, (", Weißabgleich %d K" % wb) if wb else "") if exp else "fest")
+                if werte and vorher:
+                    txt += (" | Bildmitte überstrahlt vorher %.1f %%, jetzt %.1f %%; Helligkeit vorher %.0f, jetzt %.0f" % (100 * vorher["sat"], 100 * werte["sat"], vorher["hell"], werte["hell"])).replace(".", ",")
+                log("Kamera %d: Belichtung %s%s (%.1f s)" % (k.nr, txt, (" – FEHLER " + e) if e else "", time.monotonic() - t0))
+                kn = self.kern(k.nr)
+                if not e and kn and kn.p is not None and kn.p.poll() is None:
+                    log("Kamera %d: Rechenkern startet neu (frische Vergleichsbilder mit der neuen Belichtung)" % k.nr)
+                    try:
+                        kn.p.kill()
+                    except Exception:
+                        pass
+                self.sende(k.nr, {"t": "bel", "id": k.id, "m": modus, "ok": 0 if e else 1, "why": e, "ms": (exp / 10.0) if exp else None, "wb": wb,
+                                  "sat": round(100 * werte["sat"], 2) if werte else None, "hell": round(werte["hell"]) if werte else None,
+                                  "vsat": round(100 * vorher["sat"], 2) if vorher else None, "vhell": round(vorher["hell"]) if vorher else None,
+                                  "fps": round(k.fps, 1), "neu": VERSION})
+            except Exception as ex:
+                log("Kamera %d: Belichtung umstellen: %s" % (k.nr, ex))
+                self.sende(k.nr, {"t": "bel", "id": k.id, "m": modus, "ok": 0, "why": str(ex)[:120], "neu": VERSION})
+            finally:
+                k.bel_busy = 0
+        threading.Thread(target=lauf, daemon=True).start()
 
     def takt(self):
         start, letzter, lastlog = time.monotonic(), 0.0, time.monotonic()
@@ -677,6 +869,11 @@ class Zentrale:
             log("Kamera %d: Verbindung zum Tablet getrennt" % k.nr)
             if k.nr not in self.weg:
                 self.weg[k.nr] = ("zeit", time.monotonic() - 0.5)
+            return
+        if t == "bel":                                     # 0.13: Belichtung umstellen (kommt je Kamera-Verbindung einmal)
+            if m.get("m") in ("auto", "fest"):
+                log("Kamera %d: Tablet möchte Belichtung %s" % (k.nr, "Automatik" if m["m"] == "auto" else "fest"))
+                self.bel_umstellen(k, m["m"])
             return
         if t == "aus":                                     # "Pi herunterfahren" (kommt je Verbindung einmal – nur einmal ausführen)
             if time.monotonic() - self.aus_zeit > 20:
@@ -871,8 +1068,10 @@ def status_text(Z):
         alter = jetzt - k.zeit if k.zeit else -1
         kn = Z.kern(k.nr)
         kt = "Rechenkern FEHLT" if not kn else ("Rechenkern läuft, %s, letzte Prüfung %s ms" % ("Scheibe erkannt" if kn.cal else "sucht die Scheibe (%s)" % (kn.st or "?"), kn.ms)) if kn.lebt() else "Rechenkern startet/steht (Starts: %d)" % kn.starts
-        z.append("Kamera %d (Zahl %s): %s | %.0f Bilder/s | letztes Bild vor %s | %s" % (k.nr, Z.zahlen[k.nr - 1], k.status.upper() if k.status != "ok" else "ok", k.fps,
-                                                                              ("%.1f s" % alter) if alter >= 0 else "–", kt))
+        bi = k.bel_info()
+        bt = "Belichtung " + ("stellt gerade um" if bi["busy"] else "fest %.0f ms" % bi["ms"] if bi["ms"] else "fest" if bi["m"] == "fest" else "Automatik")
+        z.append("Kamera %d (Zahl %s): %s | %.0f Bilder/s | %s | letztes Bild vor %s | %s" % (k.nr, Z.zahlen[k.nr - 1], k.status.upper() if k.status != "ok" else "ok", k.fps,
+                                                                              bt, ("%.1f s" % alter) if alter >= 0 else "–", kt))
     try:
         te = subprocess.run(["vcgencmd", "measure_temp"], capture_output=True, text=True, timeout=2).stdout.strip().replace("temp=", "") or "?"
     except Exception:
