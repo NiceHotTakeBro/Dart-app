@@ -1,4 +1,4 @@
-// Dart-Kameras: Brücke zum Tablet ohne Browser (dart-bruecke.js + Bibliothek ws 8.23.0, gebaut 2026-11-23)
+// Dart-Kameras: Brücke zum Tablet ohne Browser (dart-bruecke.js + Bibliothek ws 8.23.0, gebaut 2026-12-18)
 "use strict";
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
@@ -3768,7 +3768,7 @@ var path = require("path");
 var crypto = require("crypto");
 var os = require("os");
 var WebSocket = require_ws();
-var BR_VERSION = "1.1";
+var BR_VERSION = "1.2";
 var DIR = __dirname;
 var log = (...a) => {
   try {
@@ -3801,6 +3801,8 @@ var WEGWERFBAR = /* @__PURE__ */ new Set(["rb", "lg"]);
 var BULKMAX = 196608;
 var STAU_WEG = 6e6;
 var HAENGT = +(process.env.DART_HAENGT || 1e4);
+var LIVE = "lv";
+var LVMAX = +(process.env.DART_LVMAX || 16384);
 var TSTUCK = /^K(\d)@(\d+)$/.exec(process.env.DART_TEST_STUCK || "");
 var TSTUCK_N = 0;
 function drossel(dc, k) {
@@ -4239,6 +4241,9 @@ function betrieb() {
       this.gesendet = 0;
       this.lp = mono();
       this.ld = 0;
+      this.lv = null;
+      this.lvn = null;
+      this.relay = false;
       const sig = V[k].sig, dst = "ldart-" + CODE;
       const pc = this.pc = new NDC.PeerConnection("K" + k, { iceServers: ICE });
       pc.onLocalDescription((sdp, type) => {
@@ -4266,6 +4271,7 @@ function betrieb() {
           if (p) weg = (p.local.type == "relay" || p.remote.type == "relay" ? "\xFCber Umleitung (TURN)" : "direkt") + ", " + p.local.type + "/" + p.remote.type;
         } catch (e) {
         }
+        this.relay = /relay/.test(weg);
         log("K" + k + " verbunden nach " + (mono() - this.t0) + " ms" + (weg ? " (" + weg + ")" : ""));
         post({ t: "_open" }, k);
         if (weg) post({ t: "_br", e: ("K" + k + " verbunden: " + weg).slice(0, 40), vis: "Br\xFCcke " + BR_VERSION }, 0);
@@ -4316,6 +4322,7 @@ function betrieb() {
     }
     // große Nachrichten in Stücken (wie bisher die Brücke im Browser): PeerJS nimmt je Nachricht höchstens 16 kB
     sende(o) {
+      if (o && o.t === LIVE && typeof o.img == "string") return this.live(o);
       const j = JSON.stringify(o), gross = BULK.has(o && o.t);
       if (j.length <= 4e3) return this.roh([Buffer.from(j, "utf8")], gross, o && o.t);
       const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n = Math.ceil(j.length / 4e3), L = [];
@@ -4343,6 +4350,16 @@ function betrieb() {
       }
       this.weiter();
     }
+    // 1.2: ein Live-Bild in Stücken bereitlegen; wartet schon eins, das noch nicht angefangen hat, wird es durch das neue ersetzt
+    live(o) {
+      if (this.relay) return this.sende({ t: LIVE, id: o.id, n: o.n, no: "umleitung" });
+      const j = JSON.stringify(o), key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n = Math.ceil(j.length / 4e3), L = [];
+      if (n <= 1) L.push(Buffer.from(j, "utf8"));
+      else for (let i = 0; i < n; i++) L.push(Buffer.from(JSON.stringify({ t: "pt", k: key, i, n, d: j.slice(i * 4e3, (i + 1) * 4e3) }), "utf8"));
+      if (this.lv && this.lv.s) this.lvn = L;
+      else this.lv = { L, s: 0 };
+      this.weiter();
+    }
     weiter() {
       if (this.tot || !this.open) return;
       try {
@@ -4361,13 +4378,24 @@ function betrieb() {
           this.gesendet += b.length;
           NTX++;
         }
+        while (!this.q.length && !this.qx.length && this.lv && this.dc.bufferedAmount() < LVMAX) {
+          const b = this.lv.L.shift();
+          this.lv.s = 1;
+          this.dc.sendMessageBinary(b);
+          this.gesendet += b.length;
+          NTX++;
+          if (!this.lv.L.length) {
+            this.lv = this.lvn ? { L: this.lvn, s: 0 } : null;
+            this.lvn = null;
+          }
+        }
       } catch (e) {
         return this.schluss("Senden: " + e.message);
       }
-      if ((this.q.length || this.qx.length) && !this.tq) this.tq = setTimeout(() => {
+      if ((this.q.length || this.qx.length || this.lv) && !this.tq) this.tq = setTimeout(() => {
         this.tq = null;
         this.weiter();
-      }, 40);
+      }, this.q.length || this.qx.length ? 40 : 10);
     }
     puffer() {
       let b = this.qb + this.qxb;
@@ -4507,7 +4535,7 @@ function betrieb() {
         }
         const lag = LAG;
         LAG = 0;
-        const o = JSON.parse(await anfrage("GET", "/out?c=" + CUR + "&v=" + n + "&lag=" + lag + "&vis=node&q=" + IQ.length + "&buf=" + buf, null, 7e3));
+        const o = JSON.parse(await anfrage("GET", "/out?c=" + CUR + "&v=" + n + "&lag=" + lag + "&vis=node&lv=1&q=" + IQ.length + "&buf=" + buf, null, 7e3));
         CUR = o.c;
         if (o.v && PIV && o.v != PIV) {
           log("Pi-Programm wurde erneuert (" + PIV + " -> " + o.v + ") \u2013 Br\xFCcke startet neu");

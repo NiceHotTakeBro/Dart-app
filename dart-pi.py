@@ -15,13 +15,20 @@
 import base64, collections, glob, http.server, json, os, re, shutil, struct, subprocess, sys, threading, time
 import cv2, numpy as np
 
-VERSION = "0.13"
+VERSION = "0.14"
 STARTNR = int(time.time() * 1000)                       # daran erkennt die Brücke, dass dieses Programm neu gestartet wurde
 PORT = int(os.environ.get("DART_PORT", "8771"))
 HOME = os.path.expanduser("~")
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.environ.get("DART_DATEN", os.path.join(HOME, ".dart"))
 FAKE = os.environ.get("DART_FAKE", "")
+# 0.14: Live-Bild (Lukas 18.12.: „Kann man das auch machen, dass die quasi die ganze Zeit senden? … ohne dass das schlechter wird?“).
+#       Das Tablet fragt je Kamera nach einem Standbild ({t:"lvq", n, w, q}) und erst wieder, wenn es angekommen ist. Dieses Programm
+#       nimmt das neueste Kamerabild, verkleinert es (Breite w, höchstens 800) und packt es als JPEG ({t:"lv"}). Eigener Faden,
+#       höchstens alle LV_MIN s je Kamera; die Rechenkerne bekommen davon nichts mit (Erkennung unverändert). Live-Bilder liegen
+#       nicht im Nachreich-Vorrat, sondern gehen beim nächsten Abholen einmal raus. Nur mit Brücke ab 1.2 (meldet lv=1) – sonst
+#       antwortet das Programm „no: bruecke“, und das Tablet bleibt bei den Bildern nach jedem Pfeil.
+#       Neu im Herzschlag ans Tablet: cpu (Auslastung des Pi in %, alle 2 s gemessen) und Live-Zahlen; alle 5 min auch im Protokoll.
 # 0.13: Belichtung (Lukas 16.12., Punkt 4 der Liste): Knopf „Belichtung: Automatik / Fest“ in der App (ab App 108). Kurztest 16.12.:
 #       Automatik + Bremse (exposure_dynamic_framerate=1) 15 Bilder/s, ohne Bremse 20, fest 30 ms 23 – dafür dunkler, nichts überstrahlt.
 #       „fest“: je Kamera Weißabgleich auf den Wert festhalten, der dem der Automatik am nächsten kommt; Belichtung 30 / 25 / 20 ms
@@ -41,6 +48,7 @@ FAKE = os.environ.get("DART_FAKE", "")
 # 0.10: Bewegungs-Wecker (wie Autodarts: erst billig auf Bewegung prüfen, dann genau auswerten). Wartet ein Rechenkern auf seine
 # nächste Ruhe-Prüfung (alle ~0,38 s), schaut dieses Programm alle 0,1 s in ein Mini-Bild (160x90 grau). Ändert sich dort etwas,
 # bekommt der Kern sein nächstes Bild sofort ("_wake"). Die Auswertung im Kern ist unverändert; die 0,38-s-Prüfung bleibt als Netz.
+LV_MIN = float(os.environ.get("DART_LV_MIN", "0.15"))   # 0.14: höchstens so oft (s) ein Live-Bild je Kamera
 MOT = os.environ.get("DART_MOT", "1") != "0" and not os.path.exists(os.path.join(DATEN, "wecker-aus"))   # abschalten: touch ~/.dart/wecker-aus
 MOT_DT, MOT_T, MOT_N, MOT_GAP, MOT_FG = 0.1, 14, 4, 0.2, 0.12          # Test ohne Kameras: Ordner mit K1*.jpg/png, K2*, K3*
 APPDIR = os.environ.get("DART_APPDIR", "")      # Test: Tablet-App unter /app/ ausliefern
@@ -630,6 +638,7 @@ class Kern:
             if k.status != "ok":
                 m["st"], m["cal"] = "off", False
             m["bel"], m["fps"] = k.bel_info(), round(k.fps, 1)
+            m["cpu"], m["lvn"] = Z.cpu, Z.lvst["n"]                 # 0.14
         elif t == "img" and isinstance(m.get("data"), str) and m["data"].startswith("@"):
             g = vorschau(k)
             if g is None:
@@ -661,13 +670,18 @@ class Zentrale:
         self.kams, self.code, self.zahlen = kams, code, zahlen
         self.aus, self.nr, self.cond = [], 0, threading.Condition()
         self.bruecke, self.tablet, self.verb, self.aus_zeit = 0.0, 0.0, 0, 0.0
-        self.br = {"lag": 0, "vis": "?", "q": 0, "buf": 0, "maxlag": 0}  # was die Brücke über sich meldet (zur Fehlersuche)
+        self.br = {"lag": 0, "vis": "?", "q": 0, "buf": 0, "maxlag": 0, "lv": False}  # was die Brücke über sich meldet (zur Fehlersuche)
         self.br_in = 0.0                                   # wann zuletzt etwas von der Brücke kam (/in)
         # Ab 0.7: Was die Brücke nicht abgeholt hat (Brücke hing) oder nicht zustellen konnte (Verbindung zu), wird nachgereicht,
         # sobald die Verbindung dieser Kamera wieder steht – nur Pfeil- und Zieh-Meldungen der letzten 90 s, in der richtigen Reihenfolge.
         self.br_cur = 0                                    # bis zu dieser Nummer hat die Brücke alles abgeholt
         self.weg = {}                                      # Kamera -> ("nr", Nummer) bzw. ("zeit", Zeitpunkt): ab da nicht zugestellt
         self.kerne = [] if os.environ.get("DART_OHNE_KERN") else [Kern(self, k) for k in kams]
+        # 0.14: Live-Bild
+        self.lvaus, self.lvfrag, self.lvc = [], {}, threading.Condition()
+        self.lvst = {"n": 0, "ms": 0.0, "kb": 0.0, "n5": 0, "ms5": 0.0, "kb5": 0.0}
+        self.cpu, self.cpu_alt = None, None
+        threading.Thread(target=self.live_lauf, daemon=True).start()
         threading.Thread(target=self.takt, daemon=True).start()
 
     def sende(self, knr, m):
@@ -689,6 +703,8 @@ class Zentrale:
                 ab = 0
             while True:
                 neu = [m for n, m, z in self.aus if n > ab]
+                if self.lvaus:                             # 0.14: Live-Bilder einmal mitgeben (hinter den Meldungen), nicht aufheben
+                    neu, self.lvaus = neu + self.lvaus, []
                 if neu or time.monotonic() >= ende:
                     return self.nr, neu
                 self.cond.wait(max(0.05, ende - time.monotonic()))
@@ -717,12 +733,74 @@ class Zentrale:
         b = self.br
         try:
             lag = int(float(arg.get("lag", "0") or 0))
-            b.update(lag=lag, vis=arg.get("vis", "?")[:12], q=int(arg.get("q", "0") or 0), buf=int(float(arg.get("buf", "0") or 0)))
+            b.update(lag=lag, vis=arg.get("vis", "?")[:12], q=int(arg.get("q", "0") or 0), buf=int(float(arg.get("buf", "0") or 0)), lv=arg.get("lv") == "1")
             b["maxlag"] = max(b["maxlag"], lag)
             if lag > 3000:
                 log("Brücke stockte %.1f s (Seite %s)" % (lag / 1000, b["vis"]))
         except Exception:
             pass
+
+    # ---- 0.14: Live-Bild ----
+    def live_frage(self, k, m):
+        if not self.br.get("lv"):                          # Brücke ohne Live-Bild (alt oder im Browser): Tablet bleibt bei den Pfeil-Bildern
+            self.sende(k.nr, {"t": "lv", "id": k.id, "n": m.get("n"), "no": "bruecke"})
+            return
+        with self.lvc:
+            self.lvfrag[k.nr] = m
+            self.lvc.notify_all()
+
+    def live_lauf(self):
+        letzt, fehler = {}, 0
+        while True:
+            with self.lvc:
+                while not self.lvfrag:
+                    self.lvc.wait()
+                jetzt = time.monotonic()
+                bereit = [nr for nr in self.lvfrag if jetzt - letzt.get(nr, -9) >= LV_MIN]
+                if not bereit:
+                    self.lvc.wait(max(0.01, min(LV_MIN - (jetzt - letzt.get(nr, -9)) for nr in self.lvfrag)))
+                    continue
+                auftraege = [(nr, self.lvfrag.pop(nr)) for nr in sorted(bereit)]
+            for nr, m in auftraege:
+                letzt[nr] = time.monotonic()
+                k = self.kams[nr - 1]
+                try:
+                    f = k.aktuell(1.5)
+                    if f is None:
+                        self.sende(nr, {"t": "lv", "id": k.id, "n": m.get("n"), "no": "kein Bild"})
+                        continue
+                    w = max(160, min(800, int(m.get("w") or 800)))
+                    q = max(40, min(85, int(m.get("q") or 70)))
+                    h = int(round(w * f.shape[0] / float(f.shape[1])))
+                    t0 = time.perf_counter()
+                    ok, buf = cv2.imencode(".jpg", cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, q])
+                    dt = (time.perf_counter() - t0) * 1000
+                    if not ok:
+                        continue
+                    b = buf.tobytes()
+                    st = self.lvst
+                    st["n"] += 1; st["ms"] += dt; st["kb"] += len(b) / 1024.0
+                    st["n5"] += 1; st["ms5"] += dt; st["kb5"] += len(b) / 1024.0
+                    lv = {"k": nr, "m": {"t": "lv", "id": k.id, "n": m.get("n"), "at": int(time.time() * 1000), "w": w, "h": h,
+                                          "img": "data:image/jpeg;base64," + base64.b64encode(b).decode("ascii")}}
+                    with self.cond:
+                        self.lvaus = [e for e in self.lvaus if e["k"] != nr] + [lv]   # je Kamera nur das neueste
+                        self.cond.notify_all()
+                except Exception as e:
+                    fehler += 1
+                    if fehler <= 5:
+                        log("Kamera %d: Live-Bild: %s" % (nr, e))
+
+    def cpu_messen(self):
+        """Auslastung des ganzen Pi in % seit der letzten Messung (aus /proc/stat)."""
+        try:
+            v = [int(x) for x in open("/proc/stat").readline().split()[1:]]
+            leer, alles = v[3] + (v[4] if len(v) > 4 else 0), sum(v[:8])
+            if self.cpu_alt and alles > self.cpu_alt[1]:
+                self.cpu = round(100.0 * (1 - (leer - self.cpu_alt[0]) / float(alles - self.cpu_alt[1])))
+            self.cpu_alt = (leer, alles)
+        except Exception:
+            self.cpu = None
 
     def kern(self, knr):
         return self.kerne[knr - 1] if 1 <= knr <= len(self.kerne) else None
@@ -776,9 +854,13 @@ class Zentrale:
     def takt(self):
         start, letzter, lastlog = time.monotonic(), 0.0, time.monotonic()
         self.wlz, self.wlz_min, self.wlz_weg, self.wlz_schw = wlan_lesen(), None, 0.0, False
+        n_takt = 0
         while True:
             time.sleep(1)
             jetzt = time.monotonic()
+            n_takt += 1
+            if n_takt % 2 == 0:
+                self.cpu_messen()
             # 0.11: WLAN beobachten – Wechsel sofort ins Protokoll
             try:
                 w = wlan_lesen()
@@ -811,7 +893,10 @@ class Zentrale:
                     te = "?"
                 wt = wlan_text(self.wlz) + (" (schwächster Wert %.0f dBm)" % self.wlz_min if self.wlz_min is not None and self.wlz and not self.wlz.get("lan") else "")
                 self.wlz_min = None
-                log("Last %s | Temperatur %s | %s | Bewegungs-Wecker %s" % (la, te, wt, " ".join("K%d %d/%d" % (k.nr, k.nweck, k.nmot) for k in self.kams)))
+                st = self.lvst
+                lv = ("Live-Bilder %d (je %.1f ms, %.0f kB)" % (st["n5"], st["ms5"] / st["n5"], st["kb5"] / st["n5"])) if st["n5"] else "Live-Bilder 0"
+                st["n5"], st["ms5"], st["kb5"] = 0, 0.0, 0.0
+                log("Last %s | CPU %s %% | Temperatur %s | %s | Bewegungs-Wecker %s | %s" % (la, self.cpu if self.cpu is not None else "?", te, wt, " ".join("K%d %d/%d" % (k.nr, k.nweck, k.nmot) for k in self.kams), lv))
             # Wächter: meldet sich die Brücke 12 s lang nicht (Browser eingefroren oder abgestürzt), wird sie beendet – der Start-Wächter öffnet sie neu.
             # Die Brücke ohne Browser fragt spätestens alle 4 s neu ab und startet in 1–2 s: dort reichen 9 s.
             if jetzt - start > 45 and jetzt - max(self.bruecke, letzter) > (9 if self.br.get("vis") == "node" else 12):
@@ -881,6 +966,9 @@ class Zentrale:
                 log("Herunterfahren angefordert")
                 self.sende(k.nr, {"t": "ausok", "id": k.id})
                 threading.Timer(1.5, herunterfahren).start()
+            return
+        if t == "lvq":                                     # 0.14: Live-Bild – macht dieses Programm, nicht der Rechenkern
+            self.live_frage(k, m)
             return
         if kn and kn.lebt():
             kn.nachricht(m)
@@ -1063,7 +1151,9 @@ def status_text(Z):
          "Brücke zum Tablet: %s | Tablet: %s" % ("läuft" if jetzt - Z.bruecke < 12 else "FEHLT",
                                                          ("verbunden (%d von 3 Kameras)" % Z.verb) if Z.verb and jetzt - Z.tablet < 8 else "nicht verbunden"),
          "Brücke: %s | längstes Stocken %d ms | wartende Nachrichten %d | Sendepuffer %d" % (
-             "ohne Browser" if Z.br["vis"] == "node" else "im Browser, Seite " + str(Z.br["vis"]), Z.br["maxlag"], Z.br["q"], Z.br["buf"])]
+             "ohne Browser" if Z.br["vis"] == "node" else "im Browser, Seite " + str(Z.br["vis"]), Z.br["maxlag"], Z.br["q"], Z.br["buf"]),
+         "Live-Bild: %s | bisher %d Bilder%s | CPU %s %%" % ("möglich" if Z.br.get("lv") else "aus (Brücke ohne Live-Bild)", Z.lvst["n"],
+             (" (je %.1f ms, %.0f kB)" % (Z.lvst["ms"] / Z.lvst["n"], Z.lvst["kb"] / Z.lvst["n"])) if Z.lvst["n"] else "", Z.cpu if Z.cpu is not None else "?")]
     for k in Z.kams:
         alter = jetzt - k.zeit if k.zeit else -1
         kn = Z.kern(k.nr)
