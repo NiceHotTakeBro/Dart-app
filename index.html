@@ -670,7 +670,7 @@ html.gruen #cam .edet>summary::after{color:var(--gold)}
 <nav><button id="n5">Start</button><button id="n0" class="on">Wochenplan</button><button id="n1">Training</button><button id="n2">Verlauf</button><button id="n4">Turnier</button><button id="n3" hidden>Einrichtung</button></nav>
 <div id="gmh"></div><main id="m"></main>
 <section id="cam" hidden style="padding:0 10px 24px;max-width:1100px;margin:auto">
-<div class="card ehead"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung <span class="mu" style="font-weight:400">· Version 117</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg"></div></div>
+<div class="card ehead"><div class="row" style="flex-wrap:nowrap;align-items:center"><h2 style="margin:0">⚙ Einrichtung <span class="mu" style="font-weight:400">· Version 118</span></h2><button id="cback">← Zurück</button></div><div class="mu" id="cmsg"></div></div>
 <div class="card esec" id="duo"><div class="eh"><b>Ring-Kameras</b><small>Raspberry Pi mit drei Kameras</small></div><div id="dbox"></div><div class="row erole"><span class="mu">Dieses Gerät:</span><button id="d1">Hauptgerät (Tablet)</button><button id="d2">Weitere Kamera (Handy / Ring)</button></div><div id="rbox" style="margin-top:8px"></div></div>
 <div class="card esec"><div class="eh"><b>Aussehen</b></div><div class="row" id="thsel"><span class="thl">Design:</span><button data-th="gruen">Turnier-Grün</button><button data-th="dark">Dunkel</button><button data-th="light">Hell</button></div></div>
 <details class="card edet" id="cmore"><summary><b>Mehr</b><small>Protokoll, Code ändern, Kameras ausschalten</small></summary><div id="dbox2"></div></details>
@@ -1344,11 +1344,11 @@ ST.tours=ST.tours||{};
 let TV={id:null,tab:"",form:null,pan:null,del:null};
 const tUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const TDEF={groups:1,rr2:true,adv:"all",ko:"double",third:false,gf2:false,start:501,dout:true,ftG:2,ftK:2,ftF:3,boards:2};
-const TPRE=[["unser","Wie unser Turnier","1 Gruppe mit Hin- und Rückspiel, danach Doppel-K.-o. mit Higher und Lower Bracket",{groups:1,rr2:true,adv:"all",ko:"double",gf2:false}],
- ["liga","Liga","Jeder gegen jeden, die Tabelle entscheidet",{groups:1,rr2:false,adv:"all",ko:"none"}],
- ["ko","K.-o.","Wer verliert, ist raus",{groups:0,ko:"single",third:true}],
- ["dko","Doppel-K.-o.","Higher und Lower Bracket – raus nach 2 Niederlagen",{groups:0,ko:"double",gf2:false}],
- ["gko","Gruppen + K.-o.","2 Gruppen, die besten 2 jeder Gruppe ins K.-o.",{groups:2,rr2:false,adv:2,ko:"single",third:true}]];
+const TPRE=[["unser","Wie unser Turnier","1 Gruppe, jeder gegen jeden, danach Doppel-K.-o. – Platz 1 und 2 steigen in Spiel 4 und 5 ein, Platz 3 in Spiel 3",{groups:1,rr2:false,adv:"all",ko:"double",gf2:false,lad:1,pw:3,h2h:1,ftG:2,ftK:2,ftF:2,boards:2}],
+ ["liga","Liga","Jeder gegen jeden, die Tabelle entscheidet",{groups:1,rr2:false,adv:"all",ko:"none",lad:0,pw:2,h2h:0}],
+ ["ko","K.-o.","Wer verliert, ist raus",{groups:0,ko:"single",third:true,lad:0,pw:2,h2h:0,ftF:3}],
+ ["dko","Doppel-K.-o.","Higher und Lower Bracket – raus nach 2 Niederlagen",{groups:0,ko:"double",gf2:false,lad:0,pw:2,h2h:0,ftF:3}],
+ ["gko","Gruppen + K.-o.","2 Gruppen, die besten 2 jeder Gruppe ins K.-o.",{groups:2,rr2:false,adv:2,ko:"single",third:true,lad:0,pw:2,h2h:0,ftF:3}]];
 const GL=i=>"ABCDEFGH"[i];
 function tGet(){return TV.id&&ST.tours[TV.id]&&!ST.tours[TV.id].del?ST.tours[TV.id]:null}
 function tSave(T){T.upd=Date.now();ST.tours[T.id]=T;save()}
@@ -1356,19 +1356,29 @@ const tName=(T,id)=>id=="BYE"?"Freilos":((T.pl.find(p=>p.id==id)||{}).n||"?");
 // --- Gruppenphase ---
 function rrRounds(ids){const a=ids.slice();if(a.length%2)a.push(null);const n=a.length,R=[];for(let r=0;r<n-1;r++){const M=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x&&y)M.push(r%2&&i==0?[y,x]:[x,y])}R.push(M);a.splice(1,0,a.pop())}return R}
 function tGroups(pl,G){const g=[...Array(G)].map(()=>[]);pl.forEach((p,i)=>{const r=Math.floor(i/G),c=i%G;g[r%2?G-1-c:c].push(p.id)});return g}
-function tGenGroup(T){const G=T.cfg.groups;if(!G)return[];const gs=tGroups(T.pl,G),per=gs.map(ids=>{let R=rrRounds(ids);if(T.cfg.rr2)R=R.concat(R.map(M=>M.map(([x,y])=>[y,x])));return R});
+function tGenGroup(T){const G=T.cfg.groups;if(!G)return[];if(T.cfg.lad&&G==1&&!T.cfg.rr2&&T.pl.length==7){const P=[[2,7],[3,6],[4,5],[1,2],[4,6],[3,7],[5,6],[1,3],[4,7],[2,3],[5,7],[1,4],[6,7],[1,5],[2,4],[1,6],[3,4],[2,5],[1,7],[2,6],[3,5]];
+ return P.map(([a,b],i)=>({id:"G"+i,g:0,a:T.pl[a-1].id,b:T.pl[b-1].id,rd:i>>1,slot:i>>1,bd:i&1}))}const gs=tGroups(T.pl,G),per=gs.map(ids=>{let R=rrRounds(ids);if(T.cfg.rr2)R=R.concat(R.map(M=>M.map(([x,y])=>[y,x])));return R});
  const L=[],mx=Math.max(...per.map(R=>R.length));for(let r=0;r<mx;r++)per.forEach((R,g)=>(R[r]||[]).forEach(([a,b])=>L.push({id:"G"+L.length,g,a,b,rd:r})));
  const B=Math.max(1,T.cfg.boards),pend=L.slice();let slot=0;while(pend.length){const used=new Set();let n=0;for(let i=0;i<pend.length&&n<B;i++){const m=pend[i];if(used.has(m.a)||used.has(m.b))continue;m.slot=slot;m.bd=n++;used.add(m.a);used.add(m.b);pend.splice(i,1);i--}slot++}
  return L.sort((x,y)=>x.slot-y.slot||x.bd-y.bd)}
-function tStand(T,g){const ids=[...new Set(T.gm.filter(m=>m.g==g).flatMap(m=>[m.a,m.b]))],o={};ids.forEach(id=>o[id]={id,sp:0,s:0,n:0,lw:0,ll:0,pts:0});
- T.gm.filter(m=>m.g==g).forEach(m=>{const r=T.gres[m.id];if(!r)return;const A=o[m.a],B=o[m.b];A.sp++;B.sp++;A.lw+=r.la;A.ll+=r.lb;B.lw+=r.lb;B.ll+=r.la;if(r.la>r.lb){A.s++;B.n++;A.pts+=2}else{B.s++;A.n++;B.pts+=2}});
+function tStand(T,g){const PW=T.cfg.pw||2,ids=[...new Set(T.gm.filter(m=>m.g==g).flatMap(m=>[m.a,m.b]))],o={};ids.forEach(id=>o[id]={id,sp:0,s:0,n:0,lw:0,ll:0,pts:0});
+ T.gm.filter(m=>m.g==g).forEach(m=>{const r=T.gres[m.id];if(!r)return;const A=o[m.a],B=o[m.b];A.sp++;B.sp++;A.lw+=r.la;A.ll+=r.lb;B.lw+=r.lb;B.ll+=r.la;if(r.la>r.lb){A.s++;B.n++;A.pts+=PW}else{B.s++;A.n++;B.pts+=PW}});
  const h2h=(x,y)=>{let d=0;T.gm.filter(m=>m.g==g&&((m.a==x&&m.b==y)||(m.a==y&&m.b==x))).forEach(m=>{const r=T.gres[m.id];if(!r)return;const xw=(m.a==x)==(r.la>r.lb);d+=xw?1:-1});return d};
- return Object.values(o).sort((x,y)=>y.pts-x.pts||(y.lw-y.ll)-(x.lw-x.ll)||y.lw-x.lw||-h2h(x.id,y.id)||tName(T,x.id).localeCompare(tName(T,y.id)))}
+ const A=Object.values(o);if(T.cfg.h2h){const mw={};A.forEach(x=>{const tie=A.filter(y=>y.pts==x.pts).map(y=>y.id);let w=0;T.gm.forEach(m=>{if(m.g!=g||!tie.includes(m.a)||!tie.includes(m.b)||(m.a!=x.id&&m.b!=x.id))return;const r=T.gres[m.id];if(r&&(m.a==x.id)==(r.la>r.lb))w++});mw[x.id]=w});
+  return A.sort((x,y)=>y.pts-x.pts||mw[y.id]-mw[x.id]||(y.lw-y.ll)-(x.lw-x.ll)||y.lw-x.lw||tName(T,x.id).localeCompare(tName(T,y.id)))}
+ return A.sort((x,y)=>y.pts-x.pts||(y.lw-y.ll)-(x.lw-x.ll)||y.lw-x.lw||-h2h(x.id,y.id)||tName(T,x.id).localeCompare(tName(T,y.id)))}
 const tGroupDone=T=>T.gm.length>0&&T.gm.every(m=>T.gres[m.id]);
 function tSeedsFromGroups(T){const G=T.cfg.groups,S=[...Array(G)].map((_,g)=>tStand(T,g).map(r=>r.id)),n=T.cfg.adv=="all"?Math.max(...S.map(x=>x.length)):+T.cfg.adv,o=[];for(let p=0;p<n;p++)S.forEach(L=>{if(L[p])o.push(L[p])});return o}
 // --- K.-o.-Baum (einfach oder doppelt), Freilose für die Besten ---
 function seedOrder(P){let o=[1];while(o.length<P){const n=o.length*2;o=o.flatMap(x=>[x,n+1-x])}return o}
-function koBuild(n,type,third,gf2){const P=Math.max(2,2**Math.ceil(Math.log2(Math.max(2,n)))),k=Math.round(Math.log2(P)),M={},ord=[],so=seedOrder(P);
+function koLad7(gf2){const M={},add=(id,a,b,m)=>{M[id]=Object.assign({id,a,b},m)};
+ add("W1-0",{s:6},{s:7},{br:"W",r:1,i:0,no:1});add("W1-1",{s:4},{s:5},{br:"W",r:1,i:1,no:2});add("W2-0",{s:3},{w:"W1-0"},{br:"W",r:2,i:0,no:3});
+ add("W3-0",{s:1},{w:"W1-1"},{br:"W",r:3,i:0,no:4});add("W3-1",{s:2},{w:"W2-0"},{br:"W",r:3,i:1,no:5});add("W4-0",{w:"W3-0"},{w:"W3-1"},{br:"W",r:4,i:0,no:6});
+ add("L1-0",{l:"W1-0"},{l:"W1-1"},{br:"L",r:1,i:0,no:7});add("L2-0",{l:"W2-0"},{l:"W3-0"},{br:"L",r:2,i:0,no:8});add("L2-1",{w:"L1-0"},{l:"W3-1"},{br:"L",r:2,i:1,no:9});
+ add("L3-0",{w:"L2-0"},{w:"L2-1"},{br:"L",r:3,i:0,no:10});add("L4-0",{w:"L3-0"},{l:"W4-0"},{br:"L",r:4,i:0,no:11});add("GF",{w:"W4-0"},{w:"L4-0"},{br:"F",r:1,i:0,no:12});
+ const ord=["W1-0","W1-1","W2-0","W3-0","L1-0","W3-1","L2-0","L2-1","W4-0","L3-0","L4-0","GF"];if(gf2){add("GF2",{w:"W4-0"},{w:"L4-0"},{br:"F",r:2,i:0,cond:1,no:13});ord.push("GF2")}
+ const sb={};ord.forEach(id=>sb[id]="RR");return{M,ord,P:7,k:4,sb,last:gf2?"GF2":"GF",n:7,lad:1}}
+function koBuild(n,type,third,gf2,lad){if(lad&&type=="double"&&n==7)return koLad7(gf2);const P=Math.max(2,2**Math.ceil(Math.log2(Math.max(2,n)))),k=Math.round(Math.log2(P)),M={},ord=[],so=seedOrder(P);
  const add=(id,a,b,m)=>{M[id]=Object.assign({id,a,b},m)};
  for(let r=1;r<=k;r++)for(let i=0;i<P/2**r;i++)add("W"+r+"-"+i,r==1?{s:so[2*i]}:{w:"W"+(r-1)+"-"+(2*i)},r==1?{s:so[2*i+1]}:{w:"W"+(r-1)+"-"+(2*i+1)},{br:"W",r,i});
  let last=null;
@@ -1387,7 +1397,7 @@ function koBuild(n,type,third,gf2){const P=Math.max(2,2**Math.ceil(Math.log2(Mat
  ord.forEach(id=>{const m=M[id],a=isB(m.a),b=isB(m.b);sb[id]=a&&b?"BB":a||b?"B":"RR"});
  let no=0;ord.forEach(id=>{if(sb[id]=="RR")M[id].no=++no});
  return{M,ord,P,k,sb,last,n}}
-function tKO(T){if(!T.seeds)return null;const S=T.seeds,K=koBuild(S.length,T.cfg.ko,T.cfg.third,T.cfg.gf2),R=T.kres||{},st={};
+function tKO(T){if(!T.seeds)return null;const S=T.seeds,K=koBuild(S.length,T.cfg.ko,T.cfg.third,T.cfg.gf2,T.cfg.lad),R=T.kres||{},st={};
  const src=x=>{if(x.s!=null)return x.s<=S.length?S[x.s-1]:"BYE";const m=res(x.w||x.l);return m&&m.win!=null?(x.w?m.win:m.los):null};
  const res=id=>{if(st[id])return st[id];const m=K.M[id],o={id,m,a:src(m.a),b:src(m.b),win:null,los:null,bye:K.sb[id]!="RR",play:false};st[id]=o;
   if(m.cond){const g=res("GF");if(!g.win){o.a=o.b=null;return o}if(g.win===g.a){o.skip=1;o.win=g.win;o.los=g.los;return o}}
@@ -1413,7 +1423,7 @@ function tFinal(T){const K=tKO(T),G=T.cfg.groups;let rows=[];
  return rows.sort((a,b)=>a.p-b.p)}
 // --- Spielzahlen für die Vorschau ---
 function tCount(n,c){let g=0;if(c.groups){const sz=[...Array(c.groups)].map((_,i)=>Math.floor(n/c.groups)+(i<n%c.groups?1:0));g=sz.reduce((a,s)=>a+s*(s-1)/2,0)*(c.rr2?2:1)}
- let k=0,adv=n;if(c.ko!="none"){adv=c.groups?(c.adv=="all"?n:Math.min(n,c.groups*+c.adv)):n;if(adv>=2){const K=koBuild(adv,c.ko,c.third,false);k=Object.values(K.sb).filter(x=>x=="RR").length}}
+ let k=0,adv=n;if(c.ko!="none"){adv=c.groups?(c.adv=="all"?n:Math.min(n,c.groups*+c.adv)):n;if(adv>=2){const K=koBuild(adv,c.ko,c.third,false,c.lad);k=Object.values(K.sb).filter(x=>x=="RR").length}}
  return{g,k,adv,gf2:c.ko=="double"&&c.gf2}}
 // --- Oberfläche ---
 function tBtns(key,opts,cur){return`<div class="tseg">${opts.map(([v,l])=>`<button data-tf="${key}" data-tv="${v}" class="${String(cur)==String(v)?"on":""}">${l}</button>`).join("")}</div>`}
@@ -1424,7 +1434,7 @@ function tour(){const T=tGet();if(MF)return mForm();if(TV.form)return tForm();if
   const st=F?"🏆 Sieger: "+esc(tName(t,F[0].id)):t.seeds?`K.-o.-Phase · ${kd} von ${kt} Spielen`:`Gruppenphase · ${done} von ${t.gm.length} Spielen`;
   return`<div class="wpcard"><div class="wptop"><span class="wpday">${t.pl.length} Spieler</span><span class="wpdn">${vDate(t.date)}</span>${F?'<span class="wpok">✓ fertig</span>':""}</div><h3>${esc(t.name)}</h3><p>${tDesc(t.cfg)}</p><div class="wpchips l"><span>${st}</span></div>
   <div class="wpft"><button class="tdel${TV.del==t.id?" warn":""}" data-tdel="${t.id}">${TV.del==t.id?"Wirklich löschen?":"Löschen"}</button><button class="on" data-topen="${t.id}">Öffnen</button></div></div>`}).join("")}</div>`:'<div class="vcard"><div class="vempty">Noch kein Turnier angelegt. Tippe auf „Neues Turnier“.</div></div>'}</div>`}
-function tDesc(c){const a=[];if(c.groups)a.push((c.groups==1?"1 Gruppe":c.groups+" Gruppen")+(c.rr2?" mit Hin- und Rückspiel":""));if(c.ko=="single")a.push("K.-o."+(c.third?" mit Spiel um Platz 3":""));if(c.ko=="double")a.push("Doppel-K.-o. (Higher/Lower)");if(c.groups&&c.ko!="none")a.push(c.adv=="all"?"alle weiter":"beste "+c.adv+" je Gruppe weiter");a.push(c.start+(c.dout?" Double-Out":"")+", Legs: "+c.ftG+(c.ko!="none"?"/"+c.ftK+"/"+c.ftF:""));return a.join(" · ")}
+function tDesc(c){const a=[];if(c.groups)a.push((c.groups==1?"1 Gruppe":c.groups+" Gruppen")+(c.rr2?" mit Hin- und Rückspiel":""));if(c.ko=="single")a.push("K.-o."+(c.third?" mit Spiel um Platz 3":""));if(c.ko=="double")a.push("Doppel-K.-o. (Higher/Lower"+(c.lad?", Platz 1–3 steigen später ein":"")+")");if(c.groups&&c.ko!="none")a.push(c.adv=="all"?"alle weiter":"beste "+c.adv+" je Gruppe weiter");a.push(c.start+(c.dout?" Double-Out":"")+", Legs: "+c.ftG+(c.ko!="none"?"/"+c.ftK+"/"+c.ftF:""));return a.join(" · ")}
 function tNewForm(){const pr=TPRE[0];TV.form={name:"Turnier "+vDate(isoD()).slice(0,-1),pl:[ST.cur].map(id=>({n:ST.p[id].name,pid:id})),cfg:Object.assign({},TDEF,pr[3]),pre:pr[0],msg:""}}
 function tForm(){const F=TV.form,c=F.cfg,n=F.pl.length,cnt=tCount(n,c),maxG=Math.max(1,Math.min(4,Math.floor(n/2)));
  const prof=Object.keys(ST.p).filter(id=>pfVis(id)&&!F.pl.some(p=>p.pid==id));
@@ -1441,12 +1451,12 @@ function tForm(){const F=TV.form,c=F.cfg,n=F.pl.length,cnt=tCount(n,c),maxG=Math
  <label>K.-o.-Phase</label>${tBtns("ko",[["none","Keine"],["single","K.-o."],["double","Doppel-K.-o. (Higher/Lower)"]],c.ko)}
  ${c.groups&&c.ko!="none"?`<label>Wer kommt weiter?</label>${tBtns("adv",[["all","Alle (Gruppe = Setzliste)"],[1,"Bester"],[2,"Beste 2"],[3,"Beste 3"],[4,"Beste 4"]],c.adv)}`:""}
  ${c.ko=="single"?`<label>Spiel um Platz 3</label>${tBtns("third",[[false,"Nein"],[true,"Ja"]],c.third)}`:""}
- ${c.ko=="double"?`<label>Großes Finale</label>${tBtns("gf2",[[false,"1 Spiel"],[true,"2. Spiel, falls der Lower-Sieger gewinnt"]],c.gf2)}`:""}</div>
+ ${c.ko=="double"?`<label>Großes Finale</label>${tBtns("gf2",[[false,"1 Spiel"],[true,"2. Spiel, falls der Lower-Sieger gewinnt"]],c.gf2)}<label>Turnierbaum</label>${tBtns("lad",[[0,"Normal"],[1,"Wie unser Turnier (7 Spieler)"]],c.lad?1:0)}`:""}</div>
  <div class="vcard tset"><div class="vh3">Spielformat</div><label>Spiel</label>${tBtns("start",[[301,"301"],[501,"501"]],c.start)}${tBtns("dout",[[true,"Double-Out"],[false,"Single-Out"]],c.dout)}
  <label>Legs zum Sieg (First to)${c.groups?" – Gruppe":""}</label>${tBtns("ftG",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]],c.ftG)}
  ${c.ko!="none"?`<label>Legs zum Sieg – K.-o.</label>${tBtns("ftK",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]],c.ftK)}<label>Legs zum Sieg – Finale</label>${tBtns("ftF",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],c.ftF)}`:""}
  <label>Dartscheiben</label>${tBtns("boards",[[1,"1"],[2,"2"],[3,"3"],[4,"4"]],c.boards)}</div>
- <div class="vpanel tsum"><b>${n} Spieler</b> · ${cnt.g?cnt.g+" Gruppenspiele":"keine Gruppe"}${c.ko!="none"?" · "+cnt.k+" K.-o.-Spiele"+(cnt.gf2?" (+1 falls nötig)":"")+(c.groups?" ("+cnt.adv+" im K.-o.)":""):""} · ${c.boards} ${c.boards==1?"Scheibe":"Scheiben"}${F.msg?`<div class="terr">${F.msg}</div>`:""}</div>
+ <div class="vpanel tsum"><b>${n} Spieler</b> · ${cnt.g?cnt.g+" Gruppenspiele":"keine Gruppe"}${c.ko!="none"?" · "+cnt.k+" K.-o.-Spiele"+(cnt.gf2?" (+1 falls nötig)":"")+(c.groups?" ("+cnt.adv+" im K.-o.)":""):""} · ${c.boards} ${c.boards==1?"Scheibe":"Scheiben"}${c.lad&&c.ko=="double"&&n!=7?`<div class="mu">Der Turnierbaum „wie unser Turnier“ gilt nur für 7 Spieler – bei ${n} Spielern wird es ein normaler Doppel-K.-o.</div>`:""}${F.msg?`<div class="terr">${F.msg}</div>`:""}</div>
  <button class="wpgo tgo" id="tmake">Turnier erstellen</button></div></div></div>`;return t}
 function tCheck(F){const n=F.pl.length,c=F.cfg;if(n<2)return"Mindestens 2 Spieler.";if(c.groups&&n<2*c.groups)return"Zu wenige Spieler für "+c.groups+" Gruppen (mindestens 2 pro Gruppe).";
  if(!c.groups&&c.ko=="none")return"Bitte eine Gruppenphase oder eine K.-o.-Phase wählen.";if(c.groups&&c.ko!="none"&&c.adv!="all"&&c.groups*c.adv<2)return"Es müssen mindestens 2 Spieler ins K.-o. kommen.";
@@ -1481,7 +1491,7 @@ function tPlan(T){const B=T.cfg.boards,S=Math.max(0,...T.gm.map(m=>m.slot))+1;le
  return t+`</table></div><div class="vnote l">Tippe auf ein Spiel, um das Ergebnis einzutragen oder zu ändern.${T.seeds?" Die K.-o.-Phase läuft schon – Änderungen hier ändern die Setzliste nicht mehr.":""}</div></div>`}
 function tTable(T){let t="";for(let g=0;g<T.cfg.groups;g++){const R=tStand(T,g),adv=T.cfg.ko=="none"?0:T.cfg.adv=="all"?99:+T.cfg.adv;
  t+=`<div class="vcard"><div class="vh3">${T.cfg.groups>1?"Gruppe "+GL(g):"Tabelle"}</div><div style="overflow-x:auto"><table class="vtab ttab"><tr><th>Pl.</th><th>Spieler</th><th>Sp.</th><th>S</th><th>N</th><th>Legs</th><th>Diff.</th><th>Punkte</th></tr>${R.map((r,i)=>`<tr class="${i<adv&&adv<99?"adv":""}"><td>${i+1}.</td><td><b>${esc(tName(T,r.id))}</b></td><td>${r.sp}</td><td>${r.s}</td><td>${r.n}</td><td>${r.lw}:${r.ll}</td><td>${r.lw-r.ll>0?"+":""}${r.lw-r.ll}</td><td><b>${r.pts}</b></td></tr>`).join("")}</table></div></div>`}
- return t+'<div class="vnote l">Sieg = 2 Punkte. Bei Gleichstand zählen Leg-Differenz, gewonnene Legs, dann der direkte Vergleich.'+(T.cfg.ko!="none"&&T.cfg.adv!="all"?" Gold = kommt weiter.":"")+"</div>"}
+ return t+'<div class="vnote l">Sieg = '+(T.cfg.pw||2)+' Punkte. '+(T.cfg.h2h?'Bei Gleichstand zählt zuerst der direkte Vergleich (bei mehr als zwei: die Siege untereinander), dann Leg-Differenz und gewonnene Legs.':'Bei Gleichstand zählen Leg-Differenz, gewonnene Legs, dann der direkte Vergleich.')+(T.cfg.ko!="none"&&T.cfg.adv!="all"?" Gold = kommt weiter.":"")+"</div>"}
 function tTree(T,K){if(!K)return`<div class="vcard"><div class="vempty">Der Turnierbaum entsteht, sobald die Gruppenphase fertig ist.${T.cfg.groups?" Die Tabelle bestimmt die Setzliste.":""}</div></div>`;
  const col=(br,r)=>K.ord.filter(id=>K.M[id].br==br&&K.M[id].r==r&&K.sb[id]=="RR");
  const box=id=>{const o=K.res[id],m=K.M[id],ra=o.r,can=o.play&&o.a&&o.b;const nm=(side,x)=>x&&x!="BYE"?esc(tName(T,x)):`<i>${esc(K.desc(m[side]))}</i>`;
@@ -1491,7 +1501,7 @@ function tTree(T,K){if(!K)return`<div class="vcard"><div class="vempty">Der Turn
   return`<div class="vh3 tbt">${title}</div><div class="tbr">${rs.map(r=>`<div class="tcol"><div class="tch">${tRoundName(K,K.M[col(br,r)[0]])}</div>${col(br,r).map(box).join("")}</div>`).join("")}</div>`};
  const dbl=T.cfg.ko=="double";
  return`<div class="vcard ttree">${sec("W",dbl?"Higher Bracket":"K.-o.-Runde")}${dbl?sec("L","Lower Bracket"):""}${sec("P","Spiel um Platz 3")}${dbl?sec("F","Großes Finale"):""}
- <div class="vnote l">Setzliste: ${T.seeds.map((id,i)=>(i+1)+". "+esc(tName(T,id))).join(" · ")}${K.P>T.seeds.length?". Freilos für "+(K.P-T.seeds.length==1?"Platz 1":"die Plätze 1–"+(K.P-T.seeds.length))+" – sie steigen erst in Runde 2 ein.":""}</div></div>`}
+ <div class="vnote l">Setzliste: ${T.seeds.map((id,i)=>(i+1)+". "+esc(tName(T,id))).join(" · ")}${K.P>T.seeds.length?". Freilos für "+(K.P-T.seeds.length==1?"Platz 1":"die Plätze 1–"+(K.P-T.seeds.length))+" – sie steigen erst in Runde 2 ein.":""}${K.lad?". Platz 1 und 2 steigen erst in Spiel 4 und 5 ein, Platz 3 in Spiel 3.":""}</div></div>`}
 function tEnd(T,F){return`<div class="vcard"><div class="vh3">Endstand</div><table class="vtab ttab"><tr><th>Platz</th><th>Spieler</th></tr>${F.map(r=>`<tr><td><b>${r.p}.</b></td><td>${esc(tName(T,r.id))}</td></tr>`).join("")}</table></div>`}
 function tPanel(T){const P=TV.pan,K=P.kid?tKO(T):null,o=P.kid?K.res[P.kid]:null,m=P.gid?T.gm.find(x=>x.id==P.gid):null,a=m?m.a:o.a,b=m?m.b:o.b,ft=tFt(T,P.kid||P.gid),cur=m?T.gres[m.id]:o.r;
  const sc=[];for(let x=0;x<ft;x++)sc.push([ft,x]);for(let x=ft-1;x>=0;x--)sc.push([x,ft]);
@@ -2573,7 +2583,7 @@ function autoTry(n){setTimeout(()=>{if(!cv.srcObject)return;const fc=()=>"Farbpu
 $("#c8").onclick=()=>{cm("Ich suche die Scheibe …");autoTry(0)};
 $("#c9").onclick=()=>{try{snap()}catch(e){cm("Standbild konnte nicht gespeichert werden: "+(e&&e.message||e))}};
 function snap(){if(!cv.videoWidth)return cm("Kein Kamerabild.");const vw=cv.videoWidth,vh=cv.videoHeight,k=Math.min(1,1600/vw),w=Math.round(vw*k),h=Math.round(vh*k),pn=ref?3:2,
- lines=["Version 117 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
+ lines=["Version 118 | Kamera "+cv.videoWidth+"×"+cv.videoHeight+" | Analyse "+AW+" px | Ausrichtung "+LSH.map(v=>v.toFixed(2)).join("/")+" px | Bewegung "+Math.round(MV*100)+"% (Grenze "+Math.round(MT*100)+"%) | Status: "+$("#cst2").textContent.replace("● ","")+" | Zoom "+(AZ?"Auto ":"")+Z+"x Mitte "+ZC.map(v=>v.toFixed(2)).join("/")+" | Brennweite "+FOC.toFixed(2)+" | Objektiv "+HZ+"x | "+camLabel()+" | Treffer ok "+(DB.cam.ok||0)+" falsch "+(DB.cam.bad||0),"Meldung: "+$("#cmsg").textContent,TURN.length?"Aufnahme: "+TURN.map((t,i)=>(i+1)+". "+t.c+(t.r?(t.r=="ok"?" ✓":" ✗"):"")).join("  "):"Aufnahme: noch kein Pfeil",DPX?"Pfeil-Pixel (gelb): "+DPX.px.length+" | sonstige Änderungen (orange): "+(DPX.nz||[]).length:"Noch kein Vergleich gemacht","Verlauf: "+(LOG.slice(-6).join(" | ")||"–"),"2. Kamera: "+(ROLE=="side"?"dieses Gerät ist die zweite Kamera":"")+" "+duoState()+(DUO.last?" | letzter Abgleich: "+DUO.last:"")+" | beide "+DUO.cnt.both+", nur Tablet "+DUO.cnt.main+", nur Handy "+DUO.cnt.side];
  const pt=h>w,P=[0,1,2].map(i=>pt?[i*w,0]:[0,i*h]),cw=Math.max(pt?w*pn:w,960),ih=pt?h:h*pn;
  const c=document.createElement("canvas");c.width=cw;let g=c.getContext("2d");g.font="16px Arial";const wl=[];lines.forEach(l=>{let cur="";const mw=t=>{try{const m=g.measureText(t);return m&&m.width>=0?m.width:t.length*8}catch(e){return t.length*8}};l.split(" ").forEach(p=>{const t=cur?cur+" "+p:p;if(cur&&mw(t)>cw-16){wl.push(cur.replace(/ \|$/,""));cur="   "+(p=="|"?"":p)}else cur=t});wl.push(cur)});
  c.height=ih+30+wl.length*24;g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
@@ -3470,7 +3480,7 @@ function keepScan(){const W=DUO.kw;if(!W||!W.length)return;const now=Date.now();
 function tdSave(){clearTimeout(DUO.tdT);const T=DUO.td;DUO.td=null;if(!T)return;let nb=0;
  // Kameras, die nicht geantwortet haben (z. B. Pi abgestürzt): aus der laufenden Sicherung auf dem Tablet
  for(const id in (DUO.cbk||{}))if(!T.cams[id]){const b=DUO.cbk[id];if(!b.log.length&&!b.rec.length)continue;nb++;T.cams[id]={id,log:b.log.slice(),rec:b.rec.slice(),zahl:b.z,aw:800,w:1280,h:720,st:"Sicherung",cal:b.rec.length?b.rec[b.rec.length-1].cal:null,turn:[],backup:1}}for(const id in T.cams){const L=DUO.keep&&DUO.keep[id];if(L&&L.length)T.cams[id].keep=L.slice();const t0=(DUO.tdAt||0)-120000,C=kcPack(id).filter(e=>e.at>=t0);if(C.length)T.cams[id].kc=C;const R=((DUO.kr&&DUO.kr[id])||[]).filter(e=>e.img&&e.at>=t0);if(R.length)T.cams[id].kr=R.slice()}DUO.dmAt=DUO.tdAt||0;DUO.tdAt=Date.now();const k=Object.keys(T.cams).length;if(!k){cm("Keine Testdaten angekommen. Sind die Kameras verbunden?");return}
- try{const o={app:"dart-testdaten",v:117,bel:(()=>{try{const o={};for(const k of Object.keys(DUO.src||{}))if(/^K\d$/.test(k))o[k]={bel:DUO.src[k].bel||null,fps:DUO.src[k].fps!=null?DUO.src[k].fps:null};return o}catch(e){return null}})(),at:new Date().toISOString(),log:LOG.slice(-8000),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),dm:(DUO.dm||[]).filter(e=>e.at>=(DUO.dmAt||0)-120000),cams:T.cams,dw:DW,fw:FW,prof:ST.cur,ctx:ctxStr(),dev:(()=>{try{let n=0;const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||"";o[k]=v.length;n+=k.length+v.length}return{ls:n,lsk:o,ua:navigator.userAgent,scr:[screen.width,screen.height,window.devicePixelRatio||1],mem:navigator.deviceMemory||null}}catch(e){return null}})()},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
+ try{const o={app:"dart-testdaten",v:118,bel:(()=>{try{const o={};for(const k of Object.keys(DUO.src||{}))if(/^K\d$/.test(k))o[k]={bel:DUO.src[k].bel||null,fps:DUO.src[k].fps!=null?DUO.src[k].fps:null};return o}catch(e){return null}})(),at:new Date().toISOString(),log:LOG.slice(-8000),turn:TURN.map(t=>({c:t.c,x:t.x,y:t.y,src:t.src})),pf:pfDump(),dm:(DUO.dm||[]).filter(e=>e.at>=(DUO.dmAt||0)-120000),cams:T.cams,dw:DW,fw:FW,prof:ST.cur,ctx:ctxStr(),dev:(()=>{try{let n=0;const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||"";o[k]=v.length;n+=k.length+v.length}return{ls:n,lsk:o,ua:navigator.userAgent,scr:[screen.width,screen.height,window.devicePixelRatio||1],mem:navigator.deviceMemory||null}}catch(e){return null}})()},bl=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a"),d=new Date();
   a.href=URL.createObjectURL(bl);a.download="dart-testdaten-"+[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,"0")).join("")+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   cm("Testdaten von "+k+" Kamera"+(k==1?"":"s")+" gespeichert, mit "+PFL.length+" Pfeilen der Sitzung (davon "+PFL.filter(t=>t.man).length+" von Hand korrigiert)"+(nb?" ("+nb+" davon aus der Sicherung auf dem Tablet, weil die Kamera nicht geantwortet hat)":"")+" (Ordner „Downloads“). Die Datei kannst du im Chat hochladen.")}catch(e){cm("Testdaten konnten nicht gespeichert werden: "+(e&&e.message||e))}}
 function duoImgClick(e){const el=e.target&&e.target.closest?e.target.closest("img[data-src]"):null;if(!el)return;const r=el.getBoundingClientRect(),id=el.dataset.src,s=DUO.src[id];
